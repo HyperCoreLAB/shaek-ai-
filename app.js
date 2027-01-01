@@ -80,10 +80,13 @@ function recordTokens({ q, provider, model, usage, cached }) {
 }
 
 function renderTokensUI() {
-  const b = $('tokBadge'); if (b) b.textContent = fmtTok(tokStats.dayTotal);
+  const pctLeft = Math.max(0, Math.round((1 - tokStats.dayTotal / 50000) * 100));
+  const b = $('tokBadge'); if (b) b.textContent = pctLeft + '%';
+  const cp = $('chatTokPct'); if (cp) cp.textContent = pctLeft + '%';
+  const ring = $('tokRing'); if (ring) ring.style.setProperty('--pct', pctLeft + '%');
   const ap = $('tokActiveProv'); if (ap) ap.textContent = tokStats.lastProv || 'Fanar';
-  const td = $('tokToday'); if (td) td.textContent = `${tokStats.dayTotal.toLocaleString()} / 50k`;
-  const bar = $('tokTodayBar'); if (bar) bar.style.width = Math.min(100, (tokStats.dayTotal / 50000) * 100) + '%';
+  const td = $('tokToday'); if (td) td.textContent = `${pctLeft}% left (${tokStats.dayTotal.toLocaleString()} / 50k)`;
+  const bar = $('tokTodayBar'); if (bar) bar.style.width = pctLeft + '%';
   const ti = $('tokIn'); if (ti) ti.textContent = fmtTok(tokStats.inTok);
   const to = $('tokOut'); if (to) to.textContent = fmtTok(tokStats.outTok);
   const ts = $('tokSaved'); if (ts) ts.textContent = `${tokStats.saved}×`;
@@ -519,12 +522,14 @@ $('ttsBtn').onclick = () => {
   $('ttsBtn').classList.toggle('active', ttsOn);
   if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel();
 };
-$('tokBtn').onclick = (e) => {
+function toggleTokPop(e) {
   e.stopPropagation();
   const open = $('tokPop').hidden;
   closeAllPops();
   if (open) { renderTokensUI(); $('tokPop').hidden = false; }
-};
+}
+$('tokBtn').onclick = toggleTokPop;
+$('chatTokBtn').onclick = toggleTokPop;
 $('tokReset').onclick = (e) => {
   e.stopPropagation();
   tokStats = defaultTok();
