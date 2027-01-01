@@ -527,7 +527,6 @@ function toggleTokPop(e) {
   closeAllPops();
   if (open) { renderTokensUI(); $('tokPop').hidden = false; }
 }
-$('tokBtn').onclick = toggleTokPop;
 $('chatTokBtn').onclick = toggleTokPop;
 $('tokReset').onclick = (e) => {
   e.stopPropagation();
