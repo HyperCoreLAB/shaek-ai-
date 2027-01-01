@@ -5,8 +5,9 @@ const PARENT_ORIGIN = 'https://www.free4talk.com';
 const standalone = window.parent === window;
 const $ = (id) => document.getElementById(id);
 
-const STYLE_RULE = 'Reply in the same language as the question. Give the SHORTEST direct answer first (1-2 sentences). Then add "Evidence:" as bullet points with exact citations: Quran (Surah name & number:Ayah, quote briefly), authentic Hadith (collection & number), and scholars/madhab opinions. Keep it compact, no filler.';
+const STYLE_RULE = 'Same language. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
 const STEPS = ['Thinking...', 'Checking Quran & authentic Hadith...', 'Reviewing scholarly evidence...', 'Preparing a concise answer...'];
+const cache = new Map();
 
 let me = null, participants = [], history = [], busy = false, recognition = null;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0;
@@ -182,20 +183,27 @@ async function ask() {
   let secs = 1;
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
-    const messages = history.filter((x) => !x.err).slice(-10).map((x) => ({ role: x.role, content: x.text }));
-    const last = messages[messages.length - 1];
-    last.content = last.content + '\n\n[Style: ' + STYLE_RULE + ']';
-    const r = await fetch(WORKER_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ messages, model: $('model').value, madhab: $('madhab').value }),
-    });
-    const j = await r.json();
-    if (!r.ok || j.error) throw new Error(j.error || 'Request failed');
+    const model = $('model').value, madhab = $('madhab').value;
+    const key = `${model}|${madhab}|${text.toLowerCase()}`;
+    let reply = cache.get(key);
+    if (!reply) {
+      const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
+      const last = messages[messages.length - 1];
+      last.content = last.content + '\n[' + STYLE_RULE + ']';
+      const r = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ messages, model, madhab }),
+      });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j.error || 'Request failed');
+      reply = j.reply;
+      cache.set(key, reply);
+    }
     secs = stopThinking();
-    const ans = { role: 'assistant', text: j.reply, secs };
+    const ans = { role: 'assistant', text: reply, secs };
     history.push(ans);
-    broadcast({ type: 'ANSWER', text: j.reply, secs });
+    broadcast({ type: 'ANSWER', text: reply, secs });
     busy = false; $('send').disabled = false;
     render(); animateAnswer(ans);
     return;
