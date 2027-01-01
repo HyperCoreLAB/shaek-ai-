@@ -752,7 +752,7 @@ $('tokClearOne').onclick = (e) => {
   else saveChats(loadChats().filter((c) => c.id !== currentChatId));
   render();
 };
-document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop') && !e.target.closest('.set-win')) closeAllPops(); });
 
 $('messages').addEventListener('click', (e) => {
   const copyBtn = e.target.closest('[data-copy]');
