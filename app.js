@@ -561,27 +561,6 @@ bindDropdown('modelBtn', 'modelMenu', (val, label) => {
   $('modelTag').textContent = label;
 });
 
-function showDaily() {
-  const item = DAILY[dailyIdx % DAILY.length];
-  $('dailyText').textContent = item.t;
-  $('dailyRef').textContent = item.r;
-}
-$('dailyBtn').onclick = (e) => {
-  e.stopPropagation();
-  const open = $('dailyPop').hidden;
-  closeAllPops();
-  if (open) { showDaily(); $('dailyPop').hidden = false; setPopOpen('.header-wrap'); }
-};
-$('dailyNext').onclick = (e) => { e.stopPropagation(); dailyIdx++; showDaily(); };
-$('dailyAsk').onclick = () => {
-  const item = DAILY[dailyIdx % DAILY.length];
-  closeAllPops();
-  ask(`Briefly explain the meaning and lesson of ${item.r}: ${item.t}`);
-};
-$('dalilBtn').onclick = () => {
-  dalilPlus = !dalilPlus;
-  $('dalilBtn').classList.toggle('active', dalilPlus);
-};
 $('ttsBtn').onclick = () => {
   ttsOn = !ttsOn;
   $('ttsBtn').classList.toggle('active', ttsOn);
