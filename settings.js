@@ -1,59 +1,59 @@
 // Shaek AI - macOS 27 Liquid Glass Settings + 50 iOS 27 Themes
 const PREFS_KEY = 'shaek_prefs_v1';
 
-// 50 curated iOS 27 themes: [id, name, bg, ink, muted, accent, bubble, dark]
+// 50 curated iOS 27 Liquid Glass deep themes: [id, name, bg, ink, muted, accent, bubble, dark]
 const THEMES = [
-  ['gemini-white', 'Gemini Pure', '#ffffff', '#1f1f1f', '#5f6368', '#16a34a', '#f0f4f9', 0],
-  ['claude-warm', 'Claude Alabaster', '#faf9f5', '#1f1e1d', '#6d6b65', '#d97757', '#efede5', 0],
-  ['madinah-green', 'Madinah Emerald', '#f3fbf6', '#0f2419', '#4b6b59', '#15803d', '#e3f5ea', 0],
-  ['makkah-gold', 'Makkah Pearl', '#fcfaf4', '#261f12', '#786b52', '#b45309', '#f5eedc', 0],
-  ['ios-sky', 'iOS 27 Sky', '#f4f8ff', '#101c2e', '#566882', '#2563eb', '#e6f0ff', 0],
-  ['tahoe-mist', 'Tahoe Mist', '#f5f7fa', '#18202c', '#606d80', '#0284c7', '#e8eef5', 0],
-  ['mint-glass', 'Mint Frost', '#f2fcf9', '#0e241f', '#4c6e66', '#0d9488', '#e0f7f1', 0],
-  ['rose-quartz', 'Rose Quartz', '#fff6f8', '#29151c', '#7a5864', '#e11d48', '#fce7ed', 0],
-  ['lavender-haze', 'Lavender Haze', '#f8f6ff', '#1e1633', '#675c85', '#7c3aed', '#ede9fe', 0],
-  ['peach-cream', 'Peach Cream', '#fff8f3', '#2b1b12', '#7d6252', '#ea580c', '#ffedd5', 0],
-  ['sand-dune', 'Desert Sand', '#f9f5ee', '#262018', '#736858', '#a16207', '#efe7da', 0],
-  ['sage-leaf', 'Sage Leaf', '#f4f7f4', '#1a241b', '#5b6b5c', '#4d7c0f', '#e7efe6', 0],
-  ['arctic-ice', 'Arctic Ice', '#f4fbff', '#0f212e', '#547082', '#0891b2', '#e0f4ff', 0],
-  ['sakura-blush', 'Sakura Blush', '#fff5f9', '#2b1420', '#7d566a', '#db2777', '#fce7f3', 0],
-  ['amber-glow', 'Amber Glow', '#fffbeb', '#29200b', '#7a683f', '#d97706', '#fef3c7', 0],
-  ['lilac-cloud', 'Lilac Cloud', '#faf5ff', '#221433', '#6d5885', '#9333ea', '#f3e8ff', 0],
-  ['aqua-breeze', 'Aqua Breeze', '#f0fdfa', '#0d2624', '#49706c', '#0f766e', '#ccfbf1', 0],
-  ['coral-soft', 'Coral Soft', '#fff6f5', '#2b1715', '#7d5c58', '#dc2626', '#fee2e2', 0],
-  ['ivory-paper', 'Ivory Paper', '#fdfcf7', '#21201c', '#6e6c62', '#16a34a', '#f2f0e6', 0],
-  ['slate-light', 'Cool Slate', '#f6f8fa', '#161c24', '#5c6675', '#334155', '#e9eef3', 0],
-  ['indigo-day', 'Indigo Day', '#f5f6ff', '#161936', '#5a608a', '#4f46e5', '#e8ebff', 0],
-  ['olive-grove', 'Olive Grove', '#f7f8f2', '#202414', '#646b4e', '#65a30d', '#ecf0df', 0],
-  ['berry-milk', 'Berry Milk', '#fdf4ff', '#29122e', '#785280', '#c026d3', '#fae8ff', 0],
-  ['azure-silk', 'Azure Silk', '#f2f7ff', '#101d33', '#52678a', '#1d4ed8', '#e3edff', 0],
-  ['honey-linen', 'Honey Linen', '#fefce8', '#29250c', '#756e43', '#ca8a04', '#fef9c3', 0],
-  // 25 Dark iOS 27 / macOS 27 Themes
-  ['macos-dark', 'macOS 27 Dark', '#141517', '#f3f4f6', '#9ca3af', '#22c55e', '#1f2126', 1],
-  ['claude-dark', 'Claude Night', '#1a1917', '#f0eee6', '#a39f96', '#d97757', '#262522', 1],
-  ['oled-black', 'OLED Pure Black', '#000000', '#f5f5f7', '#8e8e93', '#30d158', '#161618', 1],
-  ['emerald-night', 'Emerald Night', '#0b1712', '#ecfdf5', '#86b59f', '#34d399', '#13261e', 1],
-  ['midnight-blue', 'Midnight Blue', '#0c1322', '#eff6ff', '#8ea4c8', '#60a5fa', '#162036', 1],
-  ['obsidian-gold', 'Obsidian Gold', '#14120e', '#fef9c3', '#a89f82', '#f59e0b', '#221e17', 1],
-  ['deep-plum', 'Deep Plum', '#170f1f', '#f5f3ff', '#a898bd', '#a78bfa', '#241830', 1],
-  ['nord-frost', 'Nord Frost', '#1b2029', '#eceff4', '#9aa5b5', '#88c0d0', '#252c38', 1],
-  ['crimson-dusk', 'Crimson Dusk', '#1a0f12', '#fff1f2', '#b89399', '#fb7185', '#29171c', 1],
-  ['ocean-abyss', 'Ocean Abyss', '#08181f', '#ecfeff', '#82aebd', '#22d3ee', '#102630', 1],
-  ['forest-pine', 'Forest Pine', '#0e1a14', '#f0fdf4', '#8fb39c', '#4ade80', '#172920', 1],
-  ['graphite-pro', 'Graphite Pro', '#18181b', '#fafafa', '#a1a1aa', '#10b981', '#27272a', 1],
-  ['amethyst-dark', 'Amethyst Dark', '#140e24', '#f3e8ff', '#a694c4', '#c084fc', '#211838', 1],
-  ['espresso-roast', 'Espresso Roast', '#1a1410', '#fef3c7', '#b09d8b', '#fb923c', '#29201a', 1],
-  ['teal-velvet', 'Teal Velvet', '#0a1c1b', '#f0fdfa', '#84b3ae', '#2dd4bf', '#132b2a', 1],
-  ['indigo-space', 'Indigo Space', '#0f1126', '#eef2ff', '#949bc4', '#818cf8', '#1a1d3d', 1],
-  ['rose-noir', 'Rose Noir', '#1c1017', '#fdf2f8', '#b893a8', '#f472b6', '#2b1923', 1],
-  ['charcoal-mint', 'Charcoal Mint', '#121716', '#ecfdf5', '#91a8a3', '#34d399', '#1d2423', 1],
-  ['copper-dark', 'Copper Night', '#1a1310', '#ffedd5', '#b59a8c', '#f97316', '#291e19', 1],
-  ['sapphire-deep', 'Sapphire Deep', '#0a1529', '#eff6ff', '#8aa3cc', '#38bdf8', '#132340', 1],
-  ['jade-shadow', 'Jade Shadow', '#0d1915', '#ecfdf5', '#87b0a1', '#10b981', '#162923', 1],
-  ['violet-dusk', 'Violet Dusk', '#161021', '#f5f3ff', '#a395bd', '#a855f7', '#231a33', 1],
-  ['slate-night', 'Slate Night', '#0f172a', '#f8fafc', '#94a3b8', '#38bdf8', '#1e293b', 1],
-  ['amber-noir', 'Amber Noir', '#17140c', '#fffbeb', '#b0a27d', '#fbbf24', '#262115', 1],
-  ['moss-dark', 'Moss Dark', '#131a12', '#f7fee7', '#95ad91', '#84cc16', '#1e291c', 1],
+  ['gemini-white', 'Gemini Pure', '#f4f8fd', '#111827', '#4b5563', '#16a34a', '#dce8f8', 0],
+  ['claude-warm', 'Claude Alabaster', '#efe6d5', '#1c1814', '#5c5043', '#d95d30', '#dfd0b6', 0],
+  ['madinah-green', 'Madinah Emerald', '#c7eed6', '#062013', '#1e5438', '#059669', '#a5e2be', 0],
+  ['makkah-gold', 'Makkah Pearl', '#f3dfb6', '#241806', '#664a1f', '#b45309', '#e8ca8e', 0],
+  ['ios-sky', 'iOS 27 Sky', '#c7dfff', '#091933', '#2d4c7a', '#2563eb', '#a6ccff', 0],
+  ['tahoe-mist', 'Tahoe Mist', '#cfdff0', '#0f1c2e', '#3a5373', '#0284c7', '#b3cbe6', 0],
+  ['mint-glass', 'Mint Frost', '#bfeede', '#06211a', '#1e574c', '#0d9488', '#9be2cb', 0],
+  ['rose-quartz', 'Rose Quartz', '#f9c8d7', '#2b0d17', '#6e3247', '#e11d48', '#f4a9c1', 0],
+  ['lavender-haze', 'Lavender Haze', '#d9cbff', '#180d36', '#4a3480', '#7c3aed', '#c2adff', 0],
+  ['peach-cream', 'Peach Cream', '#fcd4b6', '#2b1306', '#704026', '#ea580c', '#f8bc90', 0],
+  ['sand-dune', 'Desert Sand', '#e6d3b3', '#24190c', '#5e482e', '#a16207', '#d6bc92', 0],
+  ['sage-leaf', 'Sage Leaf', '#cde0c3', '#102112', '#39573b', '#4d7c0f', '#b3cf9f', 0],
+  ['arctic-ice', 'Arctic Ice', '#bfe7ff', '#071d2b', '#285570', '#0891b2', '#9cd8fc', 0],
+  ['sakura-blush', 'Sakura Blush', '#fac6e0', '#2b0b1c', '#703052', '#db2777', '#f5a6ce', 0],
+  ['amber-glow', 'Amber Glow', '#fde496', '#291a03', '#6b4b14', '#d97706', '#fbd463', 0],
+  ['lilac-cloud', 'Lilac Cloud', '#e3c4ff', '#1f0b36', '#563180', '#9333ea', '#cfa3fc', 0],
+  ['aqua-breeze', 'Aqua Breeze', '#b7f0e6', '#062421', '#1e5953', '#0f766e', '#91e4d6', 0],
+  ['coral-soft', 'Coral Soft', '#fcc8c2', '#2b0f0c', '#70342e', '#dc2626', '#f8a89f', 0],
+  ['ivory-paper', 'Ivory Paper', '#ede4c2', '#1f1c11', '#595138', '#15803d', '#dfd19f', 0],
+  ['slate-light', 'Cool Slate', '#cddae8', '#0f172a', '#3d4f66', '#1e293b', '#b4c6db', 0],
+  ['indigo-day', 'Indigo Day', '#cbd2ff', '#10143b', '#384085', '#4f46e5', '#adb8ff', 0],
+  ['olive-grove', 'Olive Grove', '#dae3b8', '#192108', '#495729', '#65a30d', '#c5d494', 0],
+  ['berry-milk', 'Berry Milk', '#efc0ff', '#270a30', '#682c7a', '#c026d3', '#e29cfa', 0],
+  ['azure-silk', 'Azure Silk', '#c2d9ff', '#091836', '#2b4980', '#1d4ed8', '#9ec2ff', 0],
+  ['honey-linen', 'Honey Linen', '#f7e592', '#291f04', '#665419', '#ca8a04', '#f0d562', 0],
+  // 25 Deep Luminous Dark iOS 27 / macOS 27 Liquid Glass Themes
+  ['macos-dark', 'macOS 27 Dark', '#0b0e14', '#f8fafc', '#94a3b8', '#22c55e', '#161c28', 1],
+  ['claude-dark', 'Claude Night', '#140f0b', '#faf3e8', '#bfa993', '#e87a54', '#261c14', 1],
+  ['oled-black', 'OLED Pure Black', '#000000', '#f5f5f7', '#8e8e93', '#30d158', '#12151c', 1],
+  ['emerald-night', 'Emerald Night', '#03170e', '#ecfdf5', '#6ee7b7', '#10b981', '#07301e', 1],
+  ['midnight-blue', 'Midnight Blue', '#050d26', '#eff6ff', '#7aa7f7', '#3b82f6', '#0c1f52', 1],
+  ['obsidian-gold', 'Obsidian Gold', '#140e04', '#fef3c7', '#d4b46a', '#f59e0b', '#291d09', 1],
+  ['deep-plum', 'Deep Plum', '#160629', '#f5f3ff', '#c09cf5', '#a855f7', '#2b0e4f', 1],
+  ['nord-frost', 'Nord Frost', '#0d1524', '#f0f6fc', '#84a5cc', '#38bdf8', '#182842', 1],
+  ['crimson-dusk', 'Crimson Dusk', '#1f050c', '#fff1f2', '#e0899c', '#f43f5e', '#3b0b18', 1],
+  ['ocean-abyss', 'Ocean Abyss', '#021521', '#ecfeff', '#67c6de', '#06b6d4', '#062d45', 1],
+  ['forest-pine', 'Forest Pine', '#041a0d', '#f0fdf4', '#75cc95', '#22c55e', '#0a331c', 1],
+  ['graphite-pro', 'Graphite Pro', '#0e1015', '#fafafa', '#a1a1aa', '#10b981', '#1d212b', 1],
+  ['amethyst-dark', 'Amethyst Dark', '#12062b', '#f3e8ff', '#be94f7', '#c084fc', '#240d52', 1],
+  ['espresso-roast', 'Espresso Roast', '#1c0d06', '#fef3c7', '#d1a382', '#f97316', '#361a0c', 1],
+  ['teal-velvet', 'Teal Velvet', '#031a18', '#f0fdfa', '#64cfc4', '#14b8a6', '#083330', 1],
+  ['indigo-space', 'Indigo Space', '#070a2e', '#eef2ff', '#8f9df5', '#6366f1', '#121959', 1],
+  ['rose-noir', 'Rose Noir', '#210615', '#fdf2f8', '#de8ab9', '#ec4899', '#3d0d28', 1],
+  ['charcoal-mint', 'Charcoal Mint', '#071714', '#ecfdf5', '#76bfb1', '#34d399', '#102e28', 1],
+  ['copper-dark', 'Copper Night', '#1f0c05', '#ffedd5', '#d99e84', '#f97316', '#3b180b', 1],
+  ['sapphire-deep', 'Sapphire Deep', '#030e2b', '#eff6ff', '#75a6f0', '#2563eb', '#091f57', 1],
+  ['jade-shadow', 'Jade Shadow', '#041a11', '#ecfdf5', '#6bc9a7', '#10b981', '#093625', 1],
+  ['violet-dusk', 'Violet Dusk', '#14072b', '#f5f3ff', '#b594f0', '#8b5cf6', '#270f52', 1],
+  ['slate-night', 'Slate Night', '#071026', '#f8fafc', '#89a7cc', '#0ea5e9', '#112247', 1],
+  ['amber-noir', 'Amber Noir', '#1a1003', '#fffbeb', '#d4b366', '#fbbf24', '#332007', 1],
+  ['moss-dark', 'Moss Dark', '#0b1a07', '#f7fee7', '#8ecc7e', '#84cc16', '#16330f', 1],
 ];
 
 const DEFAULT_PREFS = {
@@ -80,13 +80,24 @@ function applyPrefs() {
   r.setProperty('--ink', ink);
   r.setProperty('--muted', muted);
   r.setProperty('--accent', accent);
-  r.setProperty('--accent-soft', dark ? `${accent}26` : `${accent}1e`);
-  r.setProperty('--bubble-bg', bubble);
+  r.setProperty('--accent-soft', dark ? `${accent}44` : `${accent}33`);
+  r.setProperty('--accent-glow', dark ? `${accent}66` : `${accent}4d`);
+  r.setProperty('--bg-deep', bubble);
+  r.setProperty('--bubble-bg', dark ? `${bubble}d9` : `${bubble}cc`);
   r.setProperty('--glass', dark
-    ? `linear-gradient(145deg,rgba(36,38,44,.86),rgba(24,25,30,.78))`
-    : `linear-gradient(145deg,rgba(255,255,255,.92),${bubble}cc)`);
-  r.setProperty('--rim', dark ? 'rgba(255,255,255,.14)' : 'rgba(226,232,240,.92)');
-  r.setProperty('--line', dark ? 'rgba(255,255,255,.1)' : 'rgba(31,31,31,.08)');
+    ? `linear-gradient(145deg,${bubble}b8,${bg}d4)`
+    : `linear-gradient(145deg,rgba(255,255,255,.58),${bubble}88)`);
+  r.setProperty('--pop-bg', dark
+    ? `linear-gradient(155deg,${bubble}f2,${bg}f5)`
+    : `linear-gradient(155deg,rgba(255,255,255,.82),${bubble}d8)`);
+  r.setProperty('--rim', dark ? `${accent}59` : 'rgba(255,255,255,.72)');
+  r.setProperty('--line', dark ? `${accent}33` : `${accent}2b`);
+  r.setProperty('--glass-shadow', dark
+    ? `0 14px 36px rgba(0,0,0,.48),0 0 24px -8px ${accent}40,inset 0 1px 0 rgba(255,255,255,.16)`
+    : `0 12px 32px ${accent}22,0 2px 6px rgba(15,23,42,.06),inset 0 1.5px 0 rgba(255,255,255,.82)`);
+  r.setProperty('--pill-shadow', dark
+    ? `0 4px 14px rgba(0,0,0,.36),inset 0 1px 0 rgba(255,255,255,.14)`
+    : `0 3px 10px ${accent}1c,inset 0 1.5px 0 rgba(255,255,255,.8)`);
   document.body.classList.toggle('dark', !!dark);
 
   const fontMap = {
