@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=23">
+<link rel="stylesheet" href="styles.css?v=24">
 </head>
 <body>
 <div id="app">
@@ -63,37 +63,6 @@
           <button id="dailyAsk" class="act-btn accent">Explain with Shaek →</button>
         </div>
       </div>
-
-      <div id="tokPop" class="hyper-pop down tok-pop" hidden>
-        <div class="tok-head">
-          <div>
-            <div class="pop-kicker">Usage &amp; Tokens</div>
-            <div class="tok-sub">Saved locally on this device</div>
-          </div>
-          <span id="tokActiveProv" class="model-tag">Claude</span>
-        </div>
-
-        <div class="tok-block">
-          <div class="tok-row"><span>Today's usage</span><b id="tokToday">0 / 50k</b></div>
-          <div class="tok-meter"><i id="tokTodayBar"></i></div>
-          <div class="tok-kpis">
-            <div><small>Input</small><b id="tokIn">0</b></div>
-            <div><small>Output</small><b id="tokOut">0</b></div>
-            <div><small>Saved (Cache)</small><b id="tokSaved">0</b></div>
-          </div>
-        </div>
-
-        <div class="tok-sec-title">Active Model</div>
-        <div id="tokProvs" class="tok-provs"></div>
-
-        <div class="tok-sec-title">Recent Token Log</div>
-        <div id="tokList" class="tok-list"></div>
-
-        <div class="tok-foot">
-          <span id="tokTotalAll">Total: 0 tokens</span>
-          <button id="tokReset" class="act-btn">Reset</button>
-        </div>
-      </div>
     </div>
 
     <section id="hero">
@@ -126,10 +95,42 @@
             </div>
           </div>
           <div class="group">
-            <button type="button" id="chatTokBtn" class="glass-pill tok-chat-btn" title="Remaining Token Budget">
-              <span class="tok-ring" id="tokRing"></span>
-              <span id="chatTokPct">100%</span>
-            </button>
+            <div class="dd" data-dd="tok">
+              <button type="button" id="chatTokBtn" class="glass-pill tok-chat-btn" title="Remaining Token Budget">
+                <span class="tok-ring" id="tokRing"></span>
+                <span id="chatTokPct">100%</span>
+              </button>
+              <div id="tokPop" class="hyper-pop mac-up tok-pop" hidden>
+                <div class="tok-head">
+                  <div>
+                    <div class="pop-kicker">Usage &amp; Tokens</div>
+                    <div class="tok-sub">Saved locally on this device</div>
+                  </div>
+                  <span id="tokActiveProv" class="model-tag">Claude</span>
+                </div>
+
+                <div class="tok-block">
+                  <div class="tok-row"><span>Today's usage</span><b id="tokToday">0 / 50k</b></div>
+                  <div class="tok-meter"><i id="tokTodayBar"></i></div>
+                  <div class="tok-kpis">
+                    <div><small>Input</small><b id="tokIn">0</b></div>
+                    <div><small>Output</small><b id="tokOut">0</b></div>
+                    <div><small>Saved (Cache)</small><b id="tokSaved">0</b></div>
+                  </div>
+                </div>
+
+                <div class="tok-sec-title">Active Model</div>
+                <div id="tokProvs" class="tok-provs"></div>
+
+                <div class="tok-sec-title">Recent Token Log</div>
+                <div id="tokList" class="tok-list"></div>
+
+                <div class="tok-foot">
+                  <span id="tokTotalAll">Total: 0 tokens</span>
+                  <button id="tokReset" class="act-btn">Reset</button>
+                </div>
+              </div>
+            </div>
             <div class="dd" data-dd="model">
               <button type="button" class="glass-pill dd-trigger" id="modelBtn"><span>Sonnet 5.6</span><i class="chev"></i></button>
               <div class="hyper-pop up right model-menu" id="modelMenu" hidden>
