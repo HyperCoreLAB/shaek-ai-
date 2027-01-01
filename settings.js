@@ -109,9 +109,14 @@ function renderThemeGrid(filter = '') {
   const list = q ? THEMES.filter((t) => t[1].toLowerCase().includes(q) || (q === 'dark' && t[7]) || (q === 'light' && !t[7])) : THEMES;
   grid.innerHTML = list.map((t) => {
     const active = t[0] === prefs.theme ? ' active' : '';
-    return `<button type="button" class="th-swatch${active}" data-th="${t[0]}" title="${t[1]}">` +
-      `<span class="th-prev" style="background:${t[2]};border-color:${t[5]}"><i style="background:${t[5]}"></i></span>` +
-      `<small>${t[1]}</small></button>`;
+    const [, name, bg, ink, , accent, bubble, dark] = t;
+    const sheen = dark ? 'rgba(255,255,255,.14)' : 'rgba(255,255,255,.72)';
+    return `<button type="button" class="th-swatch${active}" data-th="${t[0]}" title="${name}">` +
+      `<span class="th-glass" style="background:radial-gradient(circle at 80% 15%,${accent}38,transparent 65%),${bg};border-color:${sheen}">` +
+        `<span class="th-bar" style="background:${bubble};border-color:${sheen}"><i style="background:${accent}"></i></span>` +
+        `<span class="th-pill" style="background:${accent}"></span>` +
+      `</span>` +
+      `<small>${name}</small></button>`;
   }).join('');
 }
 
