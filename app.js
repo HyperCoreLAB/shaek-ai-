@@ -601,7 +601,7 @@ bindDropdown('modelBtn', 'modelMenu', (val, label) => {
   selModel = val;
   selLabel = label;
   $('modelBtn').firstElementChild.textContent = label;
-  $('modelTag').textContent = label;
+  $('modelTag').textContent = `${label} · ${selEffort}`;
 });
 
 $('effortOpenBtn').onclick = (e) => {
@@ -617,6 +617,8 @@ $('effortPop').onclick = (e) => {
   e.stopPropagation();
   selEffort = opt.dataset.effort;
   $('effortVal').textContent = selEffort;
+  $('btnEffort').textContent = selEffort;
+  $('modelTag').textContent = `${selLabel} · ${selEffort}`;
   $('effortPop').querySelectorAll('.effort-opt').forEach((b) => b.classList.remove('active'));
   opt.classList.add('active');
   closeAllPops();

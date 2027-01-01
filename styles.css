@@ -73,11 +73,13 @@ html,body{
 }
 .glass-pill:hover{background:rgba(255,255,255,.94)}
 .glass-pill:active{transform:scale(.94)}
+.ef-inline{color:var(--muted);font-weight:500}
 .chev{
   width:6px;height:6px;border-right:1.8px solid var(--muted);border-bottom:1.8px solid var(--muted);
   transform:rotate(45deg) translateY(-1px);transition:transform .24s var(--hyper);
 }
-.dd.open .chev{transform:rotate(-135deg) translateY(-1px)}
+.dd.open .ef-inline{color:var(--muted);font-weight:500}
+.chev{transform:rotate(-135deg) translateY(-1px)}
 
 /* Centered Rounded Pill Header (HyperIsland / iOS 27 style) */
 main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
