@@ -207,16 +207,44 @@ function initSettings() {
     };
   }
 
-  // Selects & Toggles
-  const bindSel = (id, key) => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.value = prefs[key];
-    el.onchange = () => { prefs[key] = el.value; savePrefs(); applyPrefs(); };
+  // Custom iOS 27 Liquid Glass dropdowns inside Settings
+  const closeSetDrops = () => {
+    document.querySelectorAll('.set-dd.open').forEach((d) => d.classList.remove('open'));
+    document.querySelectorAll('.set-drop').forEach((m) => { m.hidden = true; });
   };
-  bindSel('setUiFont', 'uiFont');
-  bindSel('setResFont', 'resFont');
-  bindSel('setWidth', 'width');
+  if (win) win.addEventListener('click', (e) => { if (!e.target.closest('.set-dd')) closeSetDrops(); });
+
+  document.querySelectorAll('.set-dd').forEach((dd) => {
+    const key = dd.dataset.pref;
+    const btn = dd.querySelector('.set-dd-btn');
+    const menu = dd.querySelector('.set-drop');
+    const sync = () => {
+      let label = prefs[key];
+      menu.querySelectorAll('.pop-item').forEach((it) => {
+        const on = it.dataset.val === prefs[key];
+        it.classList.toggle('active', on);
+        if (on) label = it.textContent.trim();
+      });
+      btn.firstElementChild.textContent = label;
+    };
+    sync();
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      const opening = menu.hidden;
+      closeSetDrops();
+      if (opening) { menu.hidden = false; dd.classList.add('open'); }
+    };
+    menu.onclick = (e) => {
+      const it = e.target.closest('.pop-item');
+      if (!it) return;
+      e.stopPropagation();
+      prefs[key] = it.dataset.val;
+      savePrefs();
+      applyPrefs();
+      sync();
+      closeSetDrops();
+    };
+  });
 
   const bindChk = (id, key) => {
     const el = document.getElementById(id);

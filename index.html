@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=53">
+<link rel="stylesheet" href="styles.css?v=54">
 </head>
 <body>
 <div id="app">
@@ -183,9 +183,39 @@
             <span>Theme</span>
             <button type="button" id="openThemePop" class="glass-pill"><span id="thActiveName">Gemini Pure</span> ›</button>
           </div>
-          <div class="set-row"><span>Interface font</span><select id="setUiFont" class="glass-pill"><option value="sans">SF Pro / Sans</option><option value="serif">Editorial Serif</option><option value="mono">Monospace</option></select></div>
-          <div class="set-row"><span>Response font</span><select id="setResFont" class="glass-pill"><option value="serif">Editorial Serif</option><option value="sans">SF Pro / Sans</option><option value="mono">Monospace</option></select></div>
-          <div class="set-row"><span>Transcript width</span><select id="setWidth" class="glass-pill"><option value="narrow">Narrow</option><option value="standard">Standard</option><option value="wide">Wide</option></select></div>
+          <div class="set-row">
+            <span>Interface font</span>
+            <div class="set-dd" data-pref="uiFont">
+              <button type="button" class="glass-pill set-dd-btn"><span>SF Pro / Sans</span><i class="chev"></i></button>
+              <div class="hyper-pop set-drop" hidden>
+                <button type="button" class="pop-item compact" data-val="sans"><b>SF Pro / Sans</b></button>
+                <button type="button" class="pop-item compact" data-val="serif"><b>Editorial Serif</b></button>
+                <button type="button" class="pop-item compact" data-val="mono"><b>Monospace</b></button>
+              </div>
+            </div>
+          </div>
+          <div class="set-row">
+            <span>Response font</span>
+            <div class="set-dd" data-pref="resFont">
+              <button type="button" class="glass-pill set-dd-btn"><span>Editorial Serif</span><i class="chev"></i></button>
+              <div class="hyper-pop set-drop" hidden>
+                <button type="button" class="pop-item compact" data-val="serif"><b>Editorial Serif</b></button>
+                <button type="button" class="pop-item compact" data-val="sans"><b>SF Pro / Sans</b></button>
+                <button type="button" class="pop-item compact" data-val="mono"><b>Monospace</b></button>
+              </div>
+            </div>
+          </div>
+          <div class="set-row">
+            <span>Transcript width</span>
+            <div class="set-dd" data-pref="width">
+              <button type="button" class="glass-pill set-dd-btn"><span>Standard</span><i class="chev"></i></button>
+              <div class="hyper-pop set-drop" hidden>
+                <button type="button" class="pop-item compact" data-val="narrow"><b>Narrow</b></button>
+                <button type="button" class="pop-item compact" data-val="standard"><b>Standard</b></button>
+                <button type="button" class="pop-item compact" data-val="wide"><b>Wide</b></button>
+              </div>
+            </div>
+          </div>
         </section>
 
         <section class="set-pane" data-pane="accessibility" hidden>
@@ -229,6 +259,6 @@
 </div>
 
 <script src="app.js?v=51" defer></script>
-<script src="settings.js?v=53" defer></script>
+<script src="settings.js?v=54" defer></script>
 </body>
 </html>

@@ -644,6 +644,17 @@ footer{text-align:center;font-size:11px;color:var(--muted);padding:0 8px}
   padding:9px 0;border-bottom:1px solid var(--line);font-size:13px;
 }
 .set-row small{display:block;font-size:11px;color:var(--muted)}
+.set-dd{position:relative}
+.set-dd.open .chev{transform:rotate(-135deg) translateY(-1px)}
+.hyper-pop.set-drop{
+  top:calc(100% + 6px);right:0;left:auto;min-width:176px;padding:5px;border-radius:18px;
+  transform-origin:top right;
+  animation:ios27Drop .3s cubic-bezier(.22,1.28,.36,1) both;
+}
+@keyframes ios27Drop{
+  0%{opacity:0;transform:translateY(-8px) scale(.84);filter:blur(8px)}
+  100%{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
 .ios-switch{
   appearance:none;-webkit-appearance:none;width:40px;height:23px;border-radius:999px;
   background:rgba(120,120,128,.32);position:relative;cursor:pointer;transition:background .2s;flex:none;
