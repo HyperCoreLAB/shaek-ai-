@@ -124,17 +124,39 @@ function initSettings() {
   applyPrefs();
   renderThemeGrid();
 
-  const activeTheme = THEMES.find((x) => x[0] === prefs.theme) || THEMES[0];
-  const thTitle = document.getElementById('thActiveName');
-  if (thTitle) thTitle.textContent = activeTheme[1];
+  const syncActiveThemeLabel = () => {
+    const activeTheme = THEMES.find((x) => x[0] === prefs.theme) || THEMES[0];
+    const a1 = document.getElementById('thActiveName');
+    const a2 = document.getElementById('thPopActive');
+    if (a1) a1.textContent = activeTheme[1];
+    if (a2) a2.textContent = activeTheme[1];
+  };
+  syncActiveThemeLabel();
 
   const modal = document.getElementById('settingsModal');
   const win = modal ? modal.querySelector('.set-win') : null;
+  const thModal = document.getElementById('themeModal');
+  const thWin = thModal ? thModal.querySelector('.th-win') : null;
   const openBtn = document.getElementById('settingsBtn');
   const closeBtn = document.getElementById('settingsClose');
+  const openThBtn = document.getElementById('openThemePop');
+  const closeThBtn = document.getElementById('themeClose');
   const search = document.getElementById('setSearch');
+  const thSearch = document.getElementById('thSearch');
 
   if (win) win.onclick = (e) => e.stopPropagation();
+  if (thWin) thWin.onclick = (e) => e.stopPropagation();
+
+  const closeThemeOnly = () => { if (thModal) thModal.hidden = true; };
+  if (openThBtn) {
+    openThBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (thModal) thModal.hidden = false;
+      renderThemeGrid(thSearch ? thSearch.value : '');
+    };
+  }
+  if (closeThBtn) closeThBtn.onclick = (e) => { e.stopPropagation(); closeThemeOnly(); };
+  if (thModal) thModal.onclick = (e) => { e.stopPropagation(); if (e.target === thModal) closeThemeOnly(); };
 
   if (openBtn) {
     openBtn.onclick = (e) => {
@@ -159,15 +181,18 @@ function initSettings() {
   });
 
   // Search filters themes
+  if (thSearch) thSearch.oninput = () => renderThemeGrid(thSearch.value);
   if (search) {
     search.oninput = () => {
-      const appTab = document.querySelector('.set-tab[data-tab="appearance"]');
-      if (appTab) appTab.click();
+      if (search.value.trim() && thModal && thModal.hidden) {
+        thModal.hidden = false;
+        if (thSearch) thSearch.value = search.value;
+      }
       renderThemeGrid(search.value);
     };
   }
 
-  // Theme selection
+  // Theme selection (stays open until user clicks outside or ✕)
   const grid = document.getElementById('themeGrid');
   if (grid) {
     grid.onclick = (e) => {
@@ -177,10 +202,8 @@ function initSettings() {
       prefs.theme = b.dataset.th;
       savePrefs();
       applyPrefs();
-      const activeTheme = THEMES.find((x) => x[0] === prefs.theme) || THEMES[0];
-      const thTitle = document.getElementById('thActiveName');
-      if (thTitle) thTitle.textContent = activeTheme[1];
-      renderThemeGrid(search ? search.value : '');
+      syncActiveThemeLabel();
+      renderThemeGrid(thSearch ? thSearch.value : '');
     };
   }
 

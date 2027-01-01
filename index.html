@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=52">
+<link rel="stylesheet" href="styles.css?v=53">
 </head>
 <body>
 <div id="app">
@@ -178,9 +178,11 @@
       </nav>
       <div class="set-content">
         <section class="set-pane" data-pane="appearance">
-          <h3>iOS 27 Themes (50) · <span id="thActiveName" style="color:var(--accent)">Gemini Pure</span></h3>
-          <div id="themeGrid" class="th-grid"></div>
-          <h3>Typography &amp; Layout</h3>
+          <h3>General</h3>
+          <div class="set-row">
+            <span>Theme</span>
+            <button type="button" id="openThemePop" class="glass-pill"><span id="thActiveName">Gemini Pure</span> ›</button>
+          </div>
           <div class="set-row"><span>Interface font</span><select id="setUiFont" class="glass-pill"><option value="sans">SF Pro / Sans</option><option value="serif">Editorial Serif</option><option value="mono">Monospace</option></select></div>
           <div class="set-row"><span>Response font</span><select id="setResFont" class="glass-pill"><option value="serif">Editorial Serif</option><option value="sans">SF Pro / Sans</option><option value="mono">Monospace</option></select></div>
           <div class="set-row"><span>Transcript width</span><select id="setWidth" class="glass-pill"><option value="narrow">Narrow</option><option value="standard">Standard</option><option value="wide">Wide</option></select></div>
@@ -213,7 +215,20 @@
   </div>
 </div>
 
+<div id="themeModal" class="set-overlay th-overlay" hidden>
+  <div class="th-win">
+    <div class="set-head">
+      <div class="set-title"><span>iOS 27 Themes (50)</span><span id="thPopActive" class="model-tag">Gemini Pure</span></div>
+      <button type="button" id="themeClose" class="glass-btn set-x" aria-label="Close">✕</button>
+    </div>
+    <div class="th-pop-body">
+      <input id="thSearch" class="set-search" type="search" placeholder="Search 50 themes (light, dark, gold...)">
+      <div id="themeGrid" class="th-grid"></div>
+    </div>
+  </div>
+</div>
+
 <script src="app.js?v=51" defer></script>
-<script src="settings.js?v=52" defer></script>
+<script src="settings.js?v=53" defer></script>
 </body>
 </html>
