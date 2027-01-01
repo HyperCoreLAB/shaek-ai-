@@ -527,11 +527,17 @@ function toggleTokPop(e) {
   if (open) { renderTokensUI(); $('tokPop').hidden = false; }
 }
 $('chatTokBtn').onclick = toggleTokPop;
-$('tokReset').onclick = (e) => {
+$('tokClearOne').onclick = (e) => {
   e.stopPropagation();
-  tokStats = defaultTok();
-  saveTok();
-  renderTokensUI();
+  if (!history.length) return;
+  cancelAnimationFrame(typingRaf);
+  const last = history.pop();
+  if (last && last.role === 'assistant' && history.length && history[history.length - 1].role === 'user') {
+    history.pop();
+  }
+  if (history.length) saveCurrentChat();
+  else saveChats(loadChats().filter((c) => c.id !== currentChatId));
+  render();
 };
 document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
 
