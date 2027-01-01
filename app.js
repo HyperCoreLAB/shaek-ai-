@@ -149,15 +149,9 @@ function animateAnswer(msg) {
 }
 
 function renderPeople() {
-  const n = participants.length || 1;
-  $('count').textContent = n;
-  $('topCount').textContent = n;
-  const box = $('people'); box.innerHTML = '';
+  $('topCount').textContent = participants.length || 1;
   const host = getHost();
-  participants.filter((p) => !host || p.id !== host.id).forEach((p) => box.appendChild(mkFrame(profileUrl('avatar', p.id))));
   if (host) {
-    const el = $('me'); el.textContent = '';
-    el.appendChild(mkFrame(profileUrl('avatar', host.id)));
     const hn = $('hostName');
     hn.src = profileUrl('name', host.id, '&fontSize=21px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
     hn.hidden = false;

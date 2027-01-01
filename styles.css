@@ -27,7 +27,6 @@ html,body{
   display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:10px;
 }
 .rail.left{border-right:1px solid var(--line)}
-.rail.right{border-left:1px solid var(--line)}
 .rail-logo{width:28px;height:auto;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.08)}
 
 /* iOS 27 Liquid Glass buttons & pills */
@@ -51,20 +50,6 @@ html,body{
   transition:background .15s,border-color .15s;
 }
 .glass-pill:hover{background:#fff;border-color:rgba(31,30,29,.18)}
-
-/* Host & participants */
-.host{display:flex;flex-direction:column;align-items:center;gap:3px}
-.me{
-  width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
-  display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;
-  overflow:hidden;box-shadow:0 2px 8px rgba(22,163,74,.25);
-}
-.me iframe,.people iframe{border:0;background:transparent}
-.me iframe{width:32px;height:32px}
-.badge{font-size:8px;font-weight:700;letter-spacing:.5px;background:var(--accent);color:#fff;border-radius:999px;padding:1px 5px}
-.count{font-size:11px;color:var(--muted);font-weight:600}
-.people{display:flex;flex-direction:column;gap:6px}
-.people iframe{width:28px;height:28px;border-radius:50%}
 
 /* Main area & Topbar */
 main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
