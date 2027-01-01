@@ -24,7 +24,7 @@ const cache = new Map();
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
-let selMadhab = 'General', selModel = 'Fanar', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let selMadhab = 'General', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 const seenParticipants = new Set();
 
 const hr = new Date().getHours();

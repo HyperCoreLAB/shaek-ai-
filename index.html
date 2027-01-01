@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Shaek AI</title>
-<link rel="stylesheet" href="styles.css">
+<link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
+<link rel="preload" as="image" href="logo.png">
+<link rel="stylesheet" href="styles.css?v=6">
 </head>
 <body>
 <div id="app">
@@ -22,7 +24,7 @@
         <div class="top-left">
           <img src="logo.png" class="mob-logo" alt="Shaek">
           <span class="brand-name">Shaek</span>
-          <span class="model-tag" id="modelTag">Fast</span>
+          <span class="model-tag" id="modelTag">Opus</span>
         </div>
         <span class="hdr-sep"></span>
         <div class="top-tools">
@@ -92,12 +94,11 @@
           </div>
           <div class="group">
             <div class="dd" data-dd="model">
-              <button type="button" class="glass-pill dd-trigger" id="modelBtn"><span>Fast</span><i class="chev"></i></button>
+              <button type="button" class="glass-pill dd-trigger" id="modelBtn"><span>Opus</span><i class="chev"></i></button>
               <div class="hyper-pop up right" id="modelMenu" hidden>
-                <button class="pop-item active" data-val="Fanar" data-label="Fast"><b>Fast</b><small>Fanar · Quick & token-saving</small></button>
-                <button class="pop-item" data-val="Fanar-C-2-27B" data-label="Deep"><b>Deep</b><small>Fanar 27B · Richer evidence</small></button>
-                <button class="pop-item" data-val="Fanar-Sadiq" data-label="Sadiq"><b>Sadiq</b><small>Fanar · Islamic QA specialist</small></button>
-                <button class="pop-item" data-val="claude-opus-4-6" data-label="Opus 4.6"><b>Claude Opus 4.6</b><small>Anthropic flagship (needs key)</small></button>
+                <button class="pop-item active" data-val="Fanar-C-2-27B" data-label="Opus"><b>Shaek Opus</b><small>Fanar 27B · Highest reasoning</small></button>
+                <button class="pop-item" data-val="Fanar" data-label="Sonnet"><b>Shaek Sonnet</b><small>Fanar Fast · Balanced & quick</small></button>
+                <button class="pop-item" data-val="Fanar-Sadiq" data-label="Sadiq"><b>Shaek Sadiq</b><small>Fanar Sadiq · Islamic QA</small></button>
               </div>
             </div>
             <button id="mic" class="glass-btn" title="Voice input" aria-label="Voice input">
@@ -121,6 +122,6 @@
     </div>
   </main>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=6" defer></script>
 </body>
 </html>
