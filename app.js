@@ -5,21 +5,64 @@ const PARENT_ORIGIN = 'https://www.free4talk.com';
 const standalone = window.parent === window;
 const $ = (id) => document.getElementById(id);
 
-const STYLE_DALIL = 'Same language. Never say "Wa alaikum assalam" unless user said Salam. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
-const STYLE_BRIEF = 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1-2 sentence answer with 1 Quran/Hadith ref. Under 70 words.';
+const TIERS = {
+  fable: {
+    title: 'Deep Reasoning',
+    stepSec: 1.8,
+    typingMs: 10000,
+    steps: [
+      'Deconstructing question nuances',
+      'Cross-referencing Quranic verses & context',
+      'Examining Sahih Bukhari & Muslim chains',
+      'Synthesizing scholarly consensus',
+      'Composing structured dalil & wisdom',
+    ],
+    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Structured 3-part answer: **Direct Ruling** (1-2 sentences), **Evidence** (Quran Surah:Ayah + multiple authentic Hadith refs), **Wisdom & Takeaway** (1 sentence). Max 180 words.',
+    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Concise deep ruling + 2 authentic Quran/Hadith proofs. Max 100 words.',
+  },
+  opus: {
+    title: 'Analytical Thinking',
+    stepSec: 2.0,
+    typingMs: 8500,
+    steps: [
+      'Analyzing core Islamic principle',
+      'Searching Quranic verses & tafsir',
+      'Verifying authentic Hadith references',
+      'Structuring clear answer with evidence',
+    ],
+    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Analytical 1-2 sentence direct answer + rich **Evidence** bullets (Quran Surah:Ayah, authentic Hadith). Max 140 words.',
+    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Crisp 1-2 sentence answer + 1 strong Quran/Hadith proof. Max 80 words.',
+  },
+  sonnet: {
+    title: 'Thinking',
+    stepSec: 1.8,
+    typingMs: 6500,
+    steps: [
+      'Understanding your question',
+      'Checking Quran & Sunnah references',
+      'Drafting clear concise response',
+    ],
+    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Warm, balanced 1-2 sentence answer + 2-3 short **Evidence** bullets (Quran Surah:Ayah, Hadith ref). Max 110 words.',
+    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Friendly 1-2 sentence answer + 1 Quran/Hadith ref. Max 70 words.',
+  },
+  haiku: {
+    title: 'Fast Lookup',
+    stepSec: 1.0,
+    typingMs: 3000,
+    steps: [
+      'Quick lookup',
+      'Formatting instant answer',
+    ],
+    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1 sentence answer + 1 exact Quran/Hadith ref. Max 60 words.',
+    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1 sentence answer + 1 citation. Max 45 words.',
+  },
+};
 const DAILY = [
   { t: '"Verily, with hardship comes ease."', r: 'Quran 94:6 (Surah Ash-Sharh)' },
   { t: '"The best among you are those who have the best manners and character."', r: 'Sahih al-Bukhari 3559' },
   { t: '"Whoever treads a path in search of knowledge, Allah will make easy for him the path to Paradise."', r: 'Sahih Muslim 2699' },
   { t: '"Allah does not burden a soul beyond that it can bear."', r: 'Quran 2:286 (Surah Al-Baqarah)' },
 ];
-const STEPS = [
-  'Analyzing your question',
-  'Searching Quranic verses & tafsir',
-  'Verifying authentic Hadith & citations',
-  'Structuring shortest answer with evidence',
-];
-const TYPING_MS = 10000; // 10s smooth typing reveal
 const STORE_KEY = 'shaek_chats_v1';
 const TOK_KEY = 'shaek_tokens_v1';
 const CACHE_KEY = 'shaek_cache_v1';
@@ -27,9 +70,18 @@ const PROVIDERS = ['Fanar', 'NVIDIA', 'Groq', 'OpenRouter'];
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
-let selFocus = 'Quran & Sunnah', selModel = 'Fanar', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let selFocus = 'Quran & Sunnah', selModel = 'Fanar', selLabel = 'Sonnet 5.6', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
 const seenParticipants = new Set();
+
+function getTierKey(label = selLabel) {
+  const l = String(label).toLowerCase();
+  if (l.includes('fable')) return 'fable';
+  if (l.includes('opus')) return 'opus';
+  if (l.includes('haiku')) return 'haiku';
+  return 'sonnet';
+}
+function getTier(label = selLabel) { return TIERS[getTierKey(label)]; }
 
 function loadCache() {
   try { return new Map(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]')); } catch { return new Map(); }
@@ -180,8 +232,9 @@ function getHost() { return participants.find((p) => p.role === 'OWNER') || me; 
 
 function thoughtHead(m) {
   if (!m.secs || m.err) return '';
-  const items = STEPS.map((s) => `<div>✓ ${esc(s)}</div>`).join('');
-  return `<details class="thought"><summary>Thought for ${m.secs}s ▾</summary><div>${items}</div></details>`;
+  const tier = TIERS[m.tier] || TIERS.sonnet;
+  const items = tier.steps.map((s) => `<div>✓ ${esc(s)}</div>`).join('');
+  return `<details class="thought"><summary>${esc(tier.title)} · ${m.secs}s ▾</summary><div>${items}</div></details>`;
 }
 
 function answerActions(m) {
@@ -216,9 +269,10 @@ function render() {
   }
 
   if (busy) {
+    const tier = getTier();
     const row = document.createElement('div'); row.className = 'row a';
-    const lis = STEPS.map((s, idx) => `<li data-step="${idx}"><span>•</span><span>${esc(s)}</span></li>`).join('');
-    row.innerHTML = `<img src="logo.png" alt="Shaek"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">Thinking</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul></div></div>`;
+    const lis = tier.steps.map((s, idx) => `<li data-step="${idx}"><span>•</span><span>${esc(s)}</span></li>`).join('');
+    row.innerHTML = `<img src="logo.png" alt="Shaek"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">${esc(tier.title)}</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul></div></div>`;
     box.appendChild(row);
     updateThinkingUI();
   }
@@ -226,9 +280,10 @@ function render() {
 }
 
 function updateThinkingUI() {
+  const tier = getTier();
   const elapsed = (Date.now() - thinkStart) / 1000;
   const secEl = $('thinkSec'); if (secEl) secEl.textContent = elapsed.toFixed(1) + 's';
-  const activeIdx = Math.min(STEPS.length - 1, Math.floor(elapsed / 2.2));
+  const activeIdx = Math.min(tier.steps.length - 1, Math.floor(elapsed / tier.stepSec));
   const ul = $('thinkSteps');
   if (ul) {
     ul.querySelectorAll('li').forEach((li, idx) => {
@@ -251,9 +306,10 @@ function stopThinking() {
 function animateAnswer(msg) {
   cancelAnimationFrame(typingRaf);
   msg.typing = true; msg.shown = '';
+  const duration = (TIERS[msg.tier] || TIERS.sonnet).typingMs;
   const t0 = performance.now();
   const step = (now) => {
-    const p = Math.min(1, (now - t0) / TYPING_MS);
+    const p = Math.min(1, (now - t0) / duration);
     msg.shown = msg.text.slice(0, Math.floor(msg.text.length * p));
     const el = document.querySelector(`[data-mid="${msg.id}"]`);
     const box = $('messages');
@@ -375,12 +431,12 @@ async function ask(overrideText) {
 
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
-    const model = selModel, focus = selFocus;
+    const model = selModel, focus = selFocus, tierKey = getTierKey(), tier = TIERS[tierKey];
     const low = text.toLowerCase().replace(/[!.,?]+$/g, '').trim();
     const isCasualHi = /^(hi+|he+y+|hello+|hlo|yo|good\s*(morning|afternoon|evening))$/.test(low);
     const isSalam = /^(salam|salaam|assalam|as-salam|assalamu\s*alaikum|as-salamu\s*alaykum|salam\s*alaikum|aoa|slm)/.test(low);
-    const style = (dalilPlus ? STYLE_DALIL : STYLE_BRIEF) + ` Focus: ${focus} (unified Islam, no sect labels).`;
-    const key = `${model}|${focus}|${dalilPlus ? 1 : 0}|${low}`;
+    const style = (dalilPlus ? tier.dalil : tier.brief) + ` Focus: ${focus} (unified Islam, no sect labels).`;
+    const key = `${tierKey}|${model}|${focus}|${dalilPlus ? 1 : 0}|${low}`;
     let reply = isCasualHi
       ? 'Hello! How can I help you today?'
       : isSalam && low.length <= 28
@@ -391,7 +447,7 @@ async function ask(overrideText) {
     } else {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
       messages[messages.length - 1].content += '\n[' + style + ']';
-      const res = await fetchWithRetry({ messages, model, focus, madhab: 'General' });
+      const res = await fetchWithRetry({ messages, model, focus, tier: tierKey, madhab: 'General' });
       reply = res.reply;
       cache.set(key, reply);
       persistCache();
@@ -399,7 +455,7 @@ async function ask(overrideText) {
     }
     if (sid !== session) return;
     const secs = stopThinking();
-    const ans = { id: nextId++, role: 'assistant', text: reply, secs, typing: true, shown: '' };
+    const ans = { id: nextId++, role: 'assistant', text: reply, secs, tier: tierKey, typing: true, shown: '' };
     history.push(ans);
     saveCurrentChat();
     broadcast({ type: 'ANSWER', text: reply, secs });
@@ -491,6 +547,7 @@ bindDropdown('madhabBtn', 'madhabMenu', (val) => {
 });
 bindDropdown('modelBtn', 'modelMenu', (val, label) => {
   selModel = val;
+  selLabel = label;
   $('modelBtn').firstElementChild.textContent = label;
   $('modelTag').textContent = label;
 });
