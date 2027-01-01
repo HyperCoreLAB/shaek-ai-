@@ -30,9 +30,9 @@
 }
 html,body{
   margin:0;height:100%;font-family:var(--sans);font-size:14px;color:var(--ink);
-  background:var(--bg);
+  background:radial-gradient(65% 45% at 50% -10%,var(--accent-soft),transparent 68%),var(--bg);
   overflow:hidden;
-  transition:background .28s ease,color .28s ease;
+  transition:background .3s ease,color .28s ease;
 }
 #app{display:flex;height:100%}
 

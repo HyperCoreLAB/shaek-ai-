@@ -124,10 +124,17 @@ function initSettings() {
   applyPrefs();
   renderThemeGrid();
 
+  const activeTheme = THEMES.find((x) => x[0] === prefs.theme) || THEMES[0];
+  const thTitle = document.getElementById('thActiveName');
+  if (thTitle) thTitle.textContent = activeTheme[1];
+
   const modal = document.getElementById('settingsModal');
+  const win = modal ? modal.querySelector('.set-win') : null;
   const openBtn = document.getElementById('settingsBtn');
   const closeBtn = document.getElementById('settingsClose');
   const search = document.getElementById('setSearch');
+
+  if (win) win.onclick = (e) => e.stopPropagation();
 
   if (openBtn) {
     openBtn.onclick = (e) => {
@@ -164,11 +171,15 @@ function initSettings() {
   const grid = document.getElementById('themeGrid');
   if (grid) {
     grid.onclick = (e) => {
+      e.stopPropagation();
       const b = e.target.closest('[data-th]');
       if (!b) return;
       prefs.theme = b.dataset.th;
       savePrefs();
       applyPrefs();
+      const activeTheme = THEMES.find((x) => x[0] === prefs.theme) || THEMES[0];
+      const thTitle = document.getElementById('thActiveName');
+      if (thTitle) thTitle.textContent = activeTheme[1];
       renderThemeGrid(search ? search.value : '');
     };
   }
