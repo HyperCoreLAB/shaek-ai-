@@ -27,7 +27,7 @@ const PROVIDERS = ['Fanar', 'NVIDIA', 'Groq', 'OpenRouter'];
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
-let selFocus = 'Quran & Sunnah', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let selFocus = 'Quran & Sunnah', selModel = 'Fanar', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
 const seenParticipants = new Set();
 
@@ -219,7 +219,7 @@ function render() {
   if (busy) {
     const row = document.createElement('div'); row.className = 'row a';
     const lis = STEPS.map((s, idx) => `<li data-step="${idx}"><span>•</span><span>${esc(s)}</span></li>`).join('');
-    row.innerHTML = `<img src="logo.png" alt="Shaek"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">Thinking</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul><div class="think-bar"><i id="thinkBar"></i></div></div></div>`;
+    row.innerHTML = `<img src="logo.png" alt="Shaek"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">Thinking</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul></div></div>`;
     box.appendChild(row);
     updateThinkingUI();
   }
@@ -229,8 +229,6 @@ function render() {
 function updateThinkingUI() {
   const elapsed = (Date.now() - thinkStart) / 1000;
   const secEl = $('thinkSec'); if (secEl) secEl.textContent = elapsed.toFixed(1) + 's';
-  const pct = Math.min(96, (elapsed / 10) * 100);
-  const bar = $('thinkBar'); if (bar) bar.style.width = pct + '%';
   const activeIdx = Math.min(STEPS.length - 1, Math.floor(elapsed / 2.2));
   const ul = $('thinkSteps');
   if (ul) {
