@@ -426,6 +426,8 @@ function clearAll() {
   cancelAnimationFrame(typingRaf);
   busy = false; $('send').disabled = false;
   currentChatId = 'c_' + Date.now();
+  const tb = document.querySelector('.topbar');
+  if (tb) tb.classList.remove('scrolled');
   history = [];
   closeAllPops();
   broadcast({ type: 'CLEAR' });
@@ -555,6 +557,11 @@ $('mic').onclick = () => {
   recognition.onerror = () => { listening = false; $('mic').classList.remove('listening'); };
   recognition.start();
 };
+
+$('messages').addEventListener('scroll', () => {
+  const tb = document.querySelector('.topbar');
+  if (tb) tb.classList.toggle('scrolled', $('messages').scrollTop > 20);
+}, { passive: true });
 
 $('comma').hidden = true;
 render();

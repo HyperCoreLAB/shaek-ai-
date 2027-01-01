@@ -91,7 +91,23 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
   background:var(--glass);border:1px solid var(--rim);
   backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
   box-shadow:0 10px 28px rgba(15,23,42,.08),inset 0 1.5px 1px rgba(255,255,255,.96);
+  transform-origin:top center;
+  transition:transform .55s cubic-bezier(.22,1,.36,1),padding .55s cubic-bezier(.22,1,.36,1),gap .55s cubic-bezier(.22,1,.36,1),opacity .55s ease,box-shadow .55s ease;
 }
+.topbar .hdr-btn .lbl{
+  display:inline-block;max-width:60px;overflow:hidden;white-space:nowrap;
+  transition:max-width .55s cubic-bezier(.22,1,.36,1),opacity .45s ease;
+}
+.topbar.scrolled{
+  transform:translateY(-4px) scale(.84);
+  padding:3px 6px 3px 10px;gap:5px;opacity:.92;
+  box-shadow:0 6px 18px rgba(15,23,42,.06),inset 0 1px 1px rgba(255,255,255,.95);
+}
+.topbar.scrolled .hdr-btn .lbl{max-width:0;opacity:0}
+.topbar.scrolled .hdr-btn{padding:0 6px;gap:0}
+.topbar.scrolled:hover{transform:translateY(0) scale(1);padding:5px 8px 5px 12px;gap:8px;opacity:1}
+.topbar.scrolled:hover .hdr-btn .lbl{max-width:60px;opacity:1}
+.topbar.scrolled:hover .hdr-btn{padding:0 9px;gap:4px}
 .top-left,.top-tools{display:flex;align-items:center;gap:6px}
 .mob-logo{display:none;width:22px;height:auto;border-radius:6px}
 .mob-only{display:none}
