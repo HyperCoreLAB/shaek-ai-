@@ -109,7 +109,7 @@ const EFFORTS = {
   },
 };
 
-let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
+let me = null, participants = [], history = [], busy = false, recognition = null, listening = false, currentAudio = null;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
 let selFocus = 'Quran & Sunnah', selModel = 'Fanar', selLabel = 'Sonnet 5.6', selEffort = 'Medium', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
@@ -550,7 +550,61 @@ function stopAudio() {
   listening = false;
   $('mic').classList.remove('listening');
   try { if (recognition) recognition.stop(); } catch {}
+  try { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; } } catch {}
   if (window.speechSynthesis) speechSynthesis.cancel();
+  document.querySelectorAll('.speak-btn.speaking').forEach((b) => b.classList.remove('speaking'));
+}
+
+function pickMaleVoice() {
+  if (!window.speechSynthesis) return null;
+  const voices = speechSynthesis.getVoices() || [];
+  const preferred = [
+    /andrew.*natural/i, /brian.*natural/i, /guy.*natural/i, /christopher.*natural/i,
+    /ryan.*natural/i, /google uk english male/i, /daniel/i, /alex/i, /aaron/i,
+    /microsoft david/i, /microsoft mark/i, /microsoft george/i, /\bmale\b/i,
+  ];
+  for (const rx of preferred) {
+    const v = voices.find((x) => rx.test(x.name));
+    if (v) return v;
+  }
+  return voices.find((x) => /en/i.test(x.lang) && !/female|zira|samantha|victoria|aria|jenny|sonia|libby|google us english$/i.test(x.name)) || null;
+}
+
+async function speakMale(text, btn) {
+  const clean = text.replace(/```[\s\S]*?```/g, ' ').replace(/[*#>`_\[\]]/g, '').replace(/\s+/g, ' ').trim().slice(0, 700);
+  if (!clean || document.body.classList.contains('min')) return;
+  btn.classList.add('speaking');
+  // 1. Try real neural male voice from Cloudflare Worker (/tts)
+  try {
+    const r = await fetch(`${WORKER_URL}/tts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: clean }),
+    });
+    if (r.ok && (r.headers.get('Content-Type') || '').startsWith('audio/')) {
+      const blob = await r.blob();
+      if (!btn.classList.contains('speaking')) return;
+      const url = URL.createObjectURL(blob);
+      const audio = new Audio(url);
+      currentAudio = audio;
+      audio.onended = audio.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (currentAudio === audio) currentAudio = null;
+        btn.classList.remove('speaking');
+      };
+      await audio.play();
+      return;
+    }
+  } catch {}
+  // 2. Fallback: natural male browser voice (never female)
+  if (!window.speechSynthesis || !btn.classList.contains('speaking')) { btn.classList.remove('speaking'); return; }
+  const u = new SpeechSynthesisUtterance(clean);
+  const mv = pickMaleVoice();
+  if (mv) u.voice = mv;
+  u.rate = 0.96;
+  u.pitch = 0.92;
+  u.onend = u.onerror = () => btn.classList.remove('speaking');
+  speechSynthesis.speak(u);
 }
 
 async function fetchWithRetry(payload) {
@@ -768,17 +822,12 @@ $('messages').addEventListener('click', (e) => {
   }
   const speakBtn = e.target.closest('[data-speak]');
   if (speakBtn) {
-    if (!window.speechSynthesis || document.body.classList.contains('min')) return;
+    if (document.body.classList.contains('min')) return;
     const wasSpeaking = speakBtn.classList.contains('speaking');
-    speechSynthesis.cancel();
-    document.querySelectorAll('.speak-btn.speaking').forEach((b) => b.classList.remove('speaking'));
+    stopAudio();
     if (wasSpeaking) return;
     const m = history.find((x) => String(x.id) === speakBtn.dataset.speak);
-    if (!m) return;
-    const u = new SpeechSynthesisUtterance(m.text.replace(/[*#>]/g, ''));
-    speakBtn.classList.add('speaking');
-    u.onend = u.onerror = () => speakBtn.classList.remove('speaking');
-    speechSynthesis.speak(u);
+    if (m) speakMale(m.text, speakBtn);
     return;
   }
   const voteBtn = e.target.closest('[data-vote]');
