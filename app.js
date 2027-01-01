@@ -688,7 +688,7 @@ bindDropdown('madhabBtn', 'madhabMenu', (val) => {
 bindDropdown('modelBtn', 'modelMenu', (val, label) => {
   selModel = val;
   selLabel = label;
-  $('modelBtn').firstElementChild.textContent = label;
+  $('modelBtn').children[1].textContent = label;
   $('modelTag').textContent = `${label} · ${selEffort}`;
 });
 
