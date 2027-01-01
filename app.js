@@ -285,7 +285,7 @@ function render() {
       row.className = 'row a' + (m.err ? ' err' : '');
       const img = document.createElement('img'); img.src = 'logo.png'; img.alt = 'Shaek'; row.appendChild(img);
       const body = document.createElement('div'); body.className = 'body'; body.dataset.mid = String(m.id);
-      const content = m.typing ? renderMarkdown(m.shown || '') + '<span class="cursor"></span>' : renderMarkdown(m.text);
+      const content = m.typing ? renderMarkdown(m.shown || '') + '<span class="stream-orb"></span>' : renderMarkdown(m.text);
       body.innerHTML = thoughtHead(m) + content + answerActions(m);
       row.appendChild(body);
     }
@@ -327,20 +327,41 @@ function stopThinking() {
   return Math.max(0.5, Number(((Date.now() - thinkStart) / 1000).toFixed(1)));
 }
 
+function renderMarkdownStream(fullText, wordCount) {
+  const words = fullText.match(/\S+\s*/g) || [fullText];
+  const shown = words.slice(0, wordCount);
+  const stable = shown.slice(0, Math.max(0, shown.length - 4)).join('');
+  const fresh = shown.slice(Math.max(0, shown.length - 4));
+  const combined = stable + fresh.map((w) => `§§W§§${w}§§/W§§`).join('');
+  return renderMarkdown(combined)
+    .replace(/§§W§§/g, '<span class="tok-w">')
+    .replace(/§§\/W§§/g, '</span>');
+}
+
 function animateAnswer(msg) {
   cancelAnimationFrame(typingRaf);
   msg.typing = true; msg.shown = '';
-  const duration = (EFFORTS[msg.effort] || EFFORTS.Medium).typingMs;
+  const words = msg.text.match(/\S+\s*/g) || [msg.text];
+  const maxMs = (EFFORTS[msg.effort] || EFFORTS.Medium).typingMs;
+  const duration = Math.min(maxMs, Math.max(650, words.length * 58));
   const t0 = performance.now();
+  let lastCount = 0;
   const step = (now) => {
     const p = Math.min(1, (now - t0) / duration);
-    msg.shown = msg.text.slice(0, Math.floor(msg.text.length * p));
-    const el = document.querySelector(`[data-mid="${msg.id}"]`);
-    const box = $('messages');
-    if (el) {
-      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
-      el.innerHTML = thoughtHead(msg) + renderMarkdown(msg.shown) + (p < 1 ? '<span class="cursor"></span>' : answerActions({ ...msg, typing: false }));
-      if (near) box.scrollTop = box.scrollHeight;
+    const count = p < 1 ? Math.max(1, Math.floor(words.length * p)) : words.length;
+    if (count !== lastCount || p >= 1) {
+      lastCount = count;
+      msg.shown = words.slice(0, count).join('');
+      const el = document.querySelector(`[data-mid="${msg.id}"]`);
+      const box = $('messages');
+      if (el) {
+        const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+        const bodyHtml = p < 1
+          ? renderMarkdownStream(msg.text, count) + '<span class="stream-orb"></span>'
+          : renderMarkdown(msg.text) + answerActions({ ...msg, typing: false });
+        el.innerHTML = thoughtHead(msg) + bodyHtml;
+        if (near) box.scrollTop = box.scrollHeight;
+      }
     }
     if (p < 1) typingRaf = requestAnimationFrame(step);
     else { msg.typing = false; msg.shown = msg.text; }
