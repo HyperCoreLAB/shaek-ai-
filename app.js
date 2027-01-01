@@ -196,7 +196,6 @@ function answerActions(m) {
 function render() {
   const hasChat = history.length > 0 || busy;
   $('hero').hidden = hasChat;
-  $('chips').hidden = hasChat;
   $('messages').hidden = !hasChat;
   const box = $('messages');
   box.innerHTML = '';
@@ -537,11 +536,6 @@ $('tokReset').onclick = (e) => {
   renderTokensUI();
 };
 document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
-
-$('chips').addEventListener('click', (e) => {
-  const btn = e.target.closest('.chip');
-  if (btn && btn.dataset.q) ask(btn.dataset.q);
-});
 
 $('messages').addEventListener('click', (e) => {
   const retryBtn = e.target.closest('[data-retry]');
