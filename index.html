@@ -18,7 +18,11 @@
   <main>
     <header class="brand">Shaek</header>
     <section id="hero">
-      <div class="greet"><img src="logo.png" alt=""><span id="greeting">Good Afternoon</span></div>
+      <div class="greet">
+        <img src="logo.png" alt="">
+        <span><span id="greeting">Good Afternoon</span><span id="comma">,</span></span>
+        <iframe id="hostName" title="Host" sandbox="allow-scripts allow-same-origin" hidden></iframe>
+      </div>
       <h1>Where should we start?</h1>
     </section>
     <section id="messages" hidden></section>
@@ -49,7 +53,7 @@
   </main>
 
   <aside class="rail right">
-    <div id="me" class="me">Pr</div>
+    <div id="hostBox" class="host" title="Host"><div id="me" class="me">?</div><span class="badge">HOST</span></div>
     <div id="count" class="count" title="Participants in this app">1</div>
     <div id="people" class="people"></div>
   </aside>
