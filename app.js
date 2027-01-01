@@ -717,6 +717,7 @@ function toggleHistPop(e) {
   if (opening) { saveCurrentChat(); renderHistoryMenu(); pop.hidden = false; setPopOpen('.rail'); }
 }
 $('newChat').onclick = toggleHistPop;
+if ($('mobNewChat')) $('mobNewChat').onclick = toggleHistPop;
 $('histNew').onclick = clearAll;
 
 $('histList').onclick = (e) => {

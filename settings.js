@@ -158,15 +158,16 @@ function initSettings() {
   if (closeThBtn) closeThBtn.onclick = (e) => { e.stopPropagation(); closeThemeOnly(); };
   if (thModal) thModal.onclick = (e) => { e.stopPropagation(); if (e.target === thModal) closeThemeOnly(); };
 
-  if (openBtn) {
-    openBtn.onclick = (e) => {
-      e.stopPropagation();
-      if (typeof closeAllPops === 'function') closeAllPops();
-      modal.hidden = false;
-      document.body.classList.add('pop-open');
-      renderThemeGrid(search ? search.value : '');
-    };
-  }
+  const openSettingsModal = (e) => {
+    e.stopPropagation();
+    if (typeof closeAllPops === 'function') closeAllPops();
+    modal.hidden = false;
+    document.body.classList.add('pop-open');
+    renderThemeGrid(search ? search.value : '');
+  };
+  if (openBtn) openBtn.onclick = openSettingsModal;
+  const mobOpenBtn = document.getElementById('mobSettingsBtn');
+  if (mobOpenBtn) mobOpenBtn.onclick = openSettingsModal;
   if (closeBtn) closeBtn.onclick = () => { modal.hidden = true; document.body.classList.remove('pop-open'); };
   if (modal) modal.onclick = (e) => { if (e.target === modal) { modal.hidden = true; document.body.classList.remove('pop-open'); } };
 

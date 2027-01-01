@@ -687,19 +687,54 @@ body.min .greet{font-size:15px}
 @media(max-width:640px){
   .rail{display:none}
   .hyper-pop.side{position:fixed;top:10px;bottom:auto;left:10px;right:10px;width:auto;max-width:none;max-height:calc(100vh - 20px)}
-  .hyper-pop.mac-up{right:-90px}
+  .hyper-pop.up,
+  .hyper-pop.up.right,
+  .hyper-pop.mac-up,
+  .effort-pop{
+    position:fixed;left:10px;right:10px;bottom:116px;top:auto;
+    width:auto !important;min-width:0;max-width:none;
+    max-height:calc(100vh - 150px);overflow-y:auto;
+    transform-origin:bottom center;
+  }
   .mob-logo{display:block}
   .mob-only{display:inline-flex}
+  .topbar .mob-only{width:28px;height:28px;padding:0;flex:none}
+  .topbar .mob-only .opt-ico{width:17px;height:17px;border-radius:5px}
   .header-wrap{padding:6px 6px 2px}
   .topbar{padding:4px 6px 4px 10px;gap:5px}
   .hdr-btn .lbl{display:none}
   .hdr-btn{padding:0 7px}
-  .greet{font-size:17px}
-  h1{font-size:21px}
+  .greet{font-size:16.5px;gap:5px}
+  .greet img{width:20px}
+  #hostName{width:96px;height:24px}
+  h1{font-size:20px;margin-top:4px}
   #messages{padding:8px 10px}
   .bubble,.body{font-size:13.5px}
-  .dock{padding:4px 8px 6px}
-  .composer{border-radius:24px;padding:8px 10px 7px}
+  .bubble{max-width:90%}
+  .think-card{max-width:100%}
+  .dock{padding:4px 8px 6px;gap:5px}
+  .composer{border-radius:22px;padding:8px 10px 8px}
+  textarea{font-size:14px;min-height:24px;padding:2px 4px}
+  .controls{flex-wrap:wrap;gap:6px;margin-top:6px}
+  .controls>.group{max-width:100%}
+  .controls>.group:first-child{width:100%}
+  .controls>.group:last-child{width:100%;gap:5px;flex-wrap:nowrap}
+  .controls .glass-pill{white-space:nowrap;padding:5px 9px;font-size:11.5px;gap:4px}
+  .controls .tok-chat-btn{padding:5px 8px !important;gap:4px !important}
+  .controls .claude-ico{width:13px;height:13px}
+  .controls .ef-inline{font-size:11px}
+  .controls #mic{margin-left:auto;width:30px;height:30px;flex:none}
+  .controls #send{width:30px;height:30px;flex:none}
+  .controls #mic svg,.controls #send svg{width:14px;height:14px}
   .chips{justify-content:flex-start}
   .chip{font-size:11.5px;padding:4px 10px}
+  footer{font-size:10px;line-height:1.35}
+  .set-win{height:min(520px,88vh);border-radius:20px}
+  .th-win{height:min(480px,84vh);border-radius:20px}
+}
+@media(max-width:360px){
+  .controls .glass-pill{padding:4px 7px;font-size:11px;gap:3px}
+  .controls .tok-chat-btn{padding:4px 7px !important}
+  .controls .ef-inline{font-size:10.5px}
+  .controls #mic,.controls #send{width:28px;height:28px}
 }
