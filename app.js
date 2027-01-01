@@ -576,9 +576,8 @@ function closeAllPops() {
   document.body.classList.remove('pop-open');
   document.querySelectorAll('.pop-active').forEach((el) => el.classList.remove('pop-active'));
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-  ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
-  if ($('modelMainView')) $('modelMainView').hidden = false;
-  if ($('effortView')) $('effortView').hidden = true;
+  ['madhabMenu', 'modelMenu', 'effortPop', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  if ($('modelMenu')) $('modelMenu').classList.remove('dimmed');
 }
 function bindDropdown(btnId, menuId, onPick) {
   const btn = $(btnId), menu = $(menuId), wrap = btn.closest('.dd');
@@ -610,21 +609,18 @@ bindDropdown('modelBtn', 'modelMenu', (val, label) => {
 
 $('effortOpenBtn').onclick = (e) => {
   e.stopPropagation();
-  $('modelMainView').hidden = true;
-  $('effortView').hidden = false;
+  const pop = $('effortPop');
+  const opening = pop.hidden;
+  pop.hidden = !opening;
+  $('modelMenu').classList.toggle('dimmed', opening);
 };
-$('effortBackBtn').onclick = (e) => {
-  e.stopPropagation();
-  $('effortView').hidden = true;
-  $('modelMainView').hidden = false;
-};
-$('effortView').onclick = (e) => {
+$('effortPop').onclick = (e) => {
   const opt = e.target.closest('.effort-opt');
   if (!opt) return;
   e.stopPropagation();
   selEffort = opt.dataset.effort;
   $('effortVal').textContent = selEffort;
-  $('effortView').querySelectorAll('.effort-opt').forEach((b) => b.classList.remove('active'));
+  $('effortPop').querySelectorAll('.effort-opt').forEach((b) => b.classList.remove('active'));
   opt.classList.add('active');
   closeAllPops();
 };

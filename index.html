@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=35">
+<link rel="stylesheet" href="styles.css?v=36">
 </head>
 <body>
 <div id="app">
@@ -138,15 +138,14 @@
                   <button class="pop-item compact" data-val="Fanar" data-label="Sonnet 5.5"><b>Sonnet 5.5</b></button>
                   <button class="pop-item compact" data-val="Fanar" data-label="Sonnet 5"><b>Sonnet 5</b></button>
                 </div>
-                <div id="effortView" hidden>
-                  <button type="button" class="effort-back" id="effortBackBtn">‹ Effort</button>
-                  <p class="effort-note">Higher effort means more thorough responses, but takes longer and uses your limits faster.</p>
-                  <button type="button" class="pop-item compact effort-opt" data-effort="Low"><b>Low</b><small>Quick direct answer</small></button>
-                  <button type="button" class="pop-item compact effort-opt active" data-effort="Medium"><b>Medium <span class="ef-tag">Recommended</span></b><small>Balanced teacher</small></button>
-                  <button type="button" class="pop-item compact effort-opt" data-effort="High"><b>High</b><small>Detailed scholar</small></button>
-                  <button type="button" class="pop-item compact effort-opt" data-effort="Extra"><b>Extra</b><small>Deep researcher</small></button>
-                  <button type="button" class="pop-item compact effort-opt" data-effort="Max"><b>Max <span class="ef-warn">⚠ 4× usage</span></b><small>Exhaustive study</small></button>
-                </div>
+              </div>
+              <div class="hyper-pop effort-pop" id="effortPop" hidden>
+                <p class="effort-note">Higher effort means more thorough responses, but takes longer and uses your limits faster.</p>
+                <button type="button" class="pop-item compact effort-opt" data-effort="Low"><b>Low</b><small>Quick direct answer</small></button>
+                <button type="button" class="pop-item compact effort-opt active" data-effort="Medium"><b>Medium <span class="ef-tag">Recommended</span></b><small>Balanced teacher</small></button>
+                <button type="button" class="pop-item compact effort-opt" data-effort="High"><b>High</b><small>Detailed scholar</small></button>
+                <button type="button" class="pop-item compact effort-opt" data-effort="Extra"><b>Extra</b><small>Deep researcher</small></button>
+                <button type="button" class="pop-item compact effort-opt" data-effort="Max"><b>Max <span class="ef-warn">⚠ 4× or more usage</span></b><small>Exhaustive study</small></button>
               </div>
             </div>
             <button id="mic" class="glass-btn" title="Voice input" aria-label="Voice input">
@@ -163,6 +162,6 @@
     </div>
   </main>
 </div>
-<script src="app.js?v=34" defer></script>
+<script src="app.js?v=36" defer></script>
 </body>
 </html>
