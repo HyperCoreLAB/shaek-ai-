@@ -443,7 +443,7 @@ function toggleHistPop(e) {
   const pop = $('histPop');
   const opening = pop.hidden;
   closeAllPops();
-  if (opening) { saveCurrentChat(); renderHistoryMenu(); pop.hidden = false; }
+  if (opening) { saveCurrentChat(); renderHistoryMenu(); pop.hidden = false; document.body.classList.add('pop-open'); }
 }
 $('newChat').onclick = toggleHistPop;
 $('histNew').onclick = clearAll;
@@ -464,6 +464,7 @@ $('histList').onclick = (e) => {
 
 // HyperOS 4 custom popups (Madhab, Model, Daily Ayah, History, Tokens)
 function closeAllPops() {
+  document.body.classList.remove('pop-open');
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
   ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
 }
@@ -473,7 +474,7 @@ function bindDropdown(btnId, menuId, onPick) {
     e.stopPropagation();
     const opening = menu.hidden;
     closeAllPops();
-    if (opening) { menu.hidden = false; wrap.classList.add('open'); }
+    if (opening) { menu.hidden = false; wrap.classList.add('open'); document.body.classList.add('pop-open'); }
   };
   menu.onclick = (e) => {
     const item = e.target.closest('.pop-item');
@@ -503,7 +504,7 @@ $('dailyBtn').onclick = (e) => {
   e.stopPropagation();
   const open = $('dailyPop').hidden;
   closeAllPops();
-  if (open) { showDaily(); $('dailyPop').hidden = false; }
+  if (open) { showDaily(); $('dailyPop').hidden = false; document.body.classList.add('pop-open'); }
 };
 $('dailyNext').onclick = (e) => { e.stopPropagation(); dailyIdx++; showDaily(); };
 $('dailyAsk').onclick = () => {
@@ -524,7 +525,7 @@ function toggleTokPop(e) {
   e.stopPropagation();
   const open = $('tokPop').hidden;
   closeAllPops();
-  if (open) { renderTokensUI(); $('tokPop').hidden = false; }
+  if (open) { renderTokensUI(); $('tokPop').hidden = false; document.body.classList.add('pop-open'); }
 }
 $('chatTokBtn').onclick = toggleTokPop;
 $('tokClearOne').onclick = (e) => {
