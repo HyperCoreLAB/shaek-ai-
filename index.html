@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=43">
+<link rel="stylesheet" href="styles.css?v=44">
 </head>
 <body>
 <div id="app">
@@ -15,6 +15,9 @@
     <span class="rail-sep"></span>
     <button id="newChat" class="glass-btn" title="Chats & History" aria-label="Chats & History">
       <img src="icons/pen.png?v=2" class="opt-ico lg" alt="">
+    </button>
+    <button id="settingsBtn" class="glass-btn" title="Settings" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
     </button>
   </aside>
 
@@ -30,7 +33,7 @@
     <div class="header-wrap">
       <header class="topbar">
         <div class="top-left">
-          <img src="logo.png" class="mob-logo" alt="Shaek">
+          <img src="logo.png" class="hdr-logo" alt="Shaek">
           <span class="brand-name">Shaek</span>
           <span class="model-tag" id="modelTag">Sonnet 5.6 · Medium</span>
         </div>
@@ -166,6 +169,56 @@
     </div>
   </main>
 </div>
-<script src="app.js?v=43" defer></script>
+
+<div id="settingsModal" class="set-overlay" hidden>
+  <div class="set-win">
+    <div class="set-head">
+      <div class="set-title"><img src="logo.png" alt=""><span>Settings</span></div>
+      <button type="button" id="settingsClose" class="glass-btn set-x" aria-label="Close">✕</button>
+    </div>
+    <div class="set-body">
+      <nav class="set-nav">
+        <input id="setSearch" class="set-search" type="search" placeholder="Search 50 themes...">
+        <button type="button" class="set-tab active" data-tab="appearance">Appearance</button>
+        <button type="button" class="set-tab" data-tab="accessibility">Accessibility</button>
+        <button type="button" class="set-tab" data-tab="privacy">Rules &amp; Privacy</button>
+      </nav>
+      <div class="set-content">
+        <section class="set-pane" data-pane="appearance">
+          <h3>iOS 27 Themes (50)</h3>
+          <div id="themeGrid" class="th-grid"></div>
+          <h3>Typography &amp; Layout</h3>
+          <div class="set-row"><span>Interface font</span><select id="setUiFont" class="glass-pill"><option value="sans">SF Pro / Sans</option><option value="serif">Editorial Serif</option><option value="mono">Monospace</option></select></div>
+          <div class="set-row"><span>Response font</span><select id="setResFont" class="glass-pill"><option value="serif">Editorial Serif</option><option value="sans">SF Pro / Sans</option><option value="mono">Monospace</option></select></div>
+          <div class="set-row"><span>Transcript width</span><select id="setWidth" class="glass-pill"><option value="narrow">Narrow</option><option value="standard">Standard</option><option value="wide">Wide</option></select></div>
+        </section>
+
+        <section class="set-pane" data-pane="accessibility" hidden>
+          <h3>Accessibility &amp; Motion</h3>
+          <label class="set-row"><span><b>Scroll to bottom on send</b><small>Automatically follow new responses</small></span><input id="setAutoScroll" type="checkbox" class="ios-switch"></label>
+          <label class="set-row"><span><b>Reduce motion</b><small>Minimize macOS 27 spring animations</small></span><input id="setMotion" type="checkbox" class="ios-switch"></label>
+        </section>
+
+        <section class="set-pane" data-pane="privacy" hidden>
+          <h3>Rules &amp; Privacy Policy</h3>
+          <div class="pol-card">
+            <b>1. Zero Personal Data Collection</b>
+            <p>Shaek AI never collects your name, email, password, or Free4Talk account credentials. Participant names and avatars are rendered exclusively by Free4Talk's official profile iframe.</p>
+            <b>2. Local-Only Storage</b>
+            <p>Your chat history, theme preferences, and answer cache stay strictly on your own device (<code>localStorage</code>). You can erase them anytime below.</p>
+            <b>3. Islamic Guidance &amp; Safety Rules</b>
+            <p>Shaek AI provides concise answers grounded in unified Islam (Quran &amp; authentic Sunnah, without sect division). AI can make mistakes — always verify important religious rulings with a qualified scholar.</p>
+            <b>4. Fair Usage Limits</b>
+            <p>5-hour and weekly token limits are enforced on Cloudflare to keep Shaek AI fast, free, and reliable for everyone in Free4Talk.</p>
+          </div>
+          <div class="set-row"><span>Local chat history &amp; cache</span><button type="button" id="wipeLocalBtn" class="act-btn">Clear Local Data</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="app.js?v=44" defer></script>
+<script src="settings.js?v=44" defer></script>
 </body>
 </html>

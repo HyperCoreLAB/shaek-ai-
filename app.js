@@ -661,7 +661,7 @@ function closeAllPops() {
   document.body.classList.remove('pop-open');
   document.querySelectorAll('.pop-active').forEach((el) => el.classList.remove('pop-active'));
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-  ['madhabMenu', 'modelMenu', 'effortPop', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  ['madhabMenu', 'modelMenu', 'effortPop', 'dailyPop', 'histPop', 'tokPop', 'settingsModal'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
   if ($('modelMenu')) $('modelMenu').classList.remove('dimmed');
 }
 function bindDropdown(btnId, menuId, onPick) {
