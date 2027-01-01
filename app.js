@@ -25,7 +25,49 @@ const cache = new Map();
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
 let selMadhab = 'General', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let currentChatId = 'c_' + Date.now();
+const STORE_KEY = 'shaek_chats_v1';
 const seenParticipants = new Set();
+
+function loadChats() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; }
+}
+function saveChats(list) {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(list.slice(0, 15))); } catch {}
+}
+function saveCurrentChat() {
+  const clean = serializeHistory();
+  if (!clean.length) return;
+  const firstQ = clean.find((m) => m.role === 'user');
+  const title = (firstQ ? firstQ.text : 'Shaek Chat').slice(0, 48);
+  const list = loadChats().filter((c) => c.id !== currentChatId);
+  list.unshift({ id: currentChatId, title, count: clean.length, ts: Date.now(), messages: clean });
+  saveChats(list);
+}
+function renderHistoryMenu() {
+  const box = $('histList');
+  const list = loadChats();
+  if (!list.length) { box.innerHTML = '<div class="hist-empty">No past chats yet.<br>Ask Shaek a question!</div>'; return; }
+  box.innerHTML = list.map((c) => {
+    const active = c.id === currentChatId && history.length ? ' active' : '';
+    const d = new Date(c.ts);
+    const t = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    return `<div class="hist-item${active}" data-cid="${esc(c.id)}"><div class="hist-meta"><b>${esc(c.title)}</b><small>${c.count} msgs · ${t}</small></div><button class="hist-del" data-del="${esc(c.id)}" title="Delete">×</button></div>`;
+  }).join('');
+}
+function openChat(cid) {
+  const found = loadChats().find((c) => c.id === cid);
+  if (!found) return;
+  session++; stopThinking(); cancelAnimationFrame(typingRaf);
+  busy = false; $('send').disabled = false;
+  currentChatId = found.id;
+  history = (found.messages || []).map((x) => ({
+    id: nextId++, role: x.role === 'user' ? 'user' : 'assistant',
+    text: String(x.text), err: !!x.err, secs: Number(x.secs) || 0, from: x.from,
+  }));
+  closeAllPops();
+  render();
+}
 
 const hr = new Date().getHours();
 $('greeting').textContent = 'Good ' + (hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening');
@@ -277,6 +319,7 @@ async function ask(overrideText) {
     const secs = stopThinking();
     const ans = { id: nextId++, role: 'assistant', text: reply, secs, typing: true, shown: '' };
     history.push(ans);
+    saveCurrentChat();
     broadcast({ type: 'ANSWER', text: reply, secs });
     busy = false; $('send').disabled = false;
     render(); animateAnswer(ans);
@@ -295,11 +338,14 @@ async function ask(overrideText) {
 }
 
 function clearAll() {
+  saveCurrentChat();
   session++;
   stopThinking();
   cancelAnimationFrame(typingRaf);
   busy = false; $('send').disabled = false;
+  currentChatId = 'c_' + Date.now();
   history = [];
+  closeAllPops();
   broadcast({ type: 'CLEAR' });
   render();
 }
@@ -308,14 +354,36 @@ function clearAll() {
 $('send').onclick = () => ask();
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
 $('input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px'; });
-$('newChat').onclick = clearAll;
+function toggleHistPop(e) {
+  e.stopPropagation();
+  const pop = $('histPop');
+  const opening = pop.hidden;
+  closeAllPops();
+  if (opening) { saveCurrentChat(); renderHistoryMenu(); pop.hidden = false; }
+}
+$('newChat').onclick = toggleHistPop;
 $('mobNew').onclick = clearAll;
+$('histNew').onclick = clearAll;
 $('plus').onclick = clearAll;
 
-// HyperOS 4 custom popups (Madhab, Model, Daily Ayah)
+$('histList').onclick = (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    e.stopPropagation();
+    const id = del.dataset.del;
+    saveChats(loadChats().filter((c) => c.id !== id));
+    if (id === currentChatId) { history = []; currentChatId = 'c_' + Date.now(); render(); }
+    renderHistoryMenu();
+    return;
+  }
+  const item = e.target.closest('[data-cid]');
+  if (item) openChat(item.dataset.cid);
+};
+
+// HyperOS 4 custom popups (Madhab, Model, Daily Ayah, History)
 function closeAllPops() {
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-  ['madhabMenu', 'modelMenu', 'dailyPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
 }
 function bindDropdown(btnId, menuId, onPick) {
   const btn = $(btnId), menu = $(menuId), wrap = btn.closest('.dd');
@@ -370,7 +438,7 @@ $('ttsBtn').onclick = () => {
   $('ttsBtn').classList.toggle('active', ttsOn);
   if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel();
 };
-document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop')) closeAllPops(); });
+document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop')) closeAllPops(); });
 
 $('chips').addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');
