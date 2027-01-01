@@ -1,23 +1,21 @@
 [hidden]{display:none !important}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{
-  --bg:#f5f6f8;
-  --ink:#141517;
-  --muted:#63666f;
+  --bg:#ffffff;
+  --ink:#1f1f1f;
+  --muted:#5f6368;
   --accent:#16a34a;
-  --accent-soft:rgba(22,163,74,.14);
-  --glass:linear-gradient(145deg,rgba(255,255,255,.8),rgba(255,255,255,.54));
-  --rim:rgba(255,255,255,.94);
-  --line:rgba(20,21,23,.08);
+  --accent-soft:rgba(22,163,74,.12);
+  --glass:linear-gradient(145deg,rgba(255,255,255,.9),rgba(240,244,249,.78));
+  --rim:rgba(226,232,240,.9);
+  --line:rgba(31,31,31,.08);
   --glass-shadow:
-    0 12px 34px rgba(15,23,42,.08),
-    0 2px 6px rgba(15,23,42,.04),
-    inset 0 1.5px 1px rgba(255,255,255,.96),
-    inset 0 -1px 1px rgba(255,255,255,.45);
+    0 10px 30px rgba(15,23,42,.07),
+    0 1px 4px rgba(15,23,42,.04),
+    inset 0 1px 0 #ffffff;
   --pill-shadow:
-    0 3px 10px rgba(15,23,42,.06),
-    inset 0 1px 1px rgba(255,255,255,.95),
-    inset 0 -1px 1px rgba(20,21,23,.04);
+    0 2px 8px rgba(15,23,42,.05),
+    inset 0 1px 0 #ffffff;
   --serif:Georgia,'Iowan Old Style','Times New Roman',serif;
   --sans:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;
   --spring:cubic-bezier(.34,1.56,.64,1);
@@ -25,11 +23,7 @@
 }
 html,body{
   margin:0;height:100%;font-family:var(--sans);font-size:14px;color:var(--ink);
-  background:
-    radial-gradient(60% 50% at 15% 10%,rgba(52,211,153,.16),transparent 60%),
-    radial-gradient(55% 45% at 88% 18%,rgba(147,197,253,.16),transparent 60%),
-    radial-gradient(50% 45% at 50% 95%,rgba(253,230,138,.18),transparent 62%),
-    var(--bg);
+  background:#ffffff;
   overflow:hidden;
 }
 #app{display:flex;height:100%}
@@ -194,9 +188,7 @@ h1{font-family:var(--serif);font-weight:400;font-size:28px;margin:6px 0 0;letter
 .row.q{display:flex;flex-direction:column;align-items:flex-end}
 .who{height:18px;width:120px;border:0;background:transparent;display:block;margin-bottom:2px}
 .bubble{
-  background:var(--glass);border:1px solid var(--rim);
-  backdrop-filter:blur(24px) saturate(190%);-webkit-backdrop-filter:blur(24px) saturate(190%);
-  box-shadow:0 4px 16px rgba(15,23,42,.05),inset 0 1px 1px rgba(255,255,255,.95);
+  background:#f0f4f9;border:1px solid rgba(31,31,31,.05);
   padding:9px 14px;border-radius:20px 20px 6px 20px;max-width:86%;
   line-height:1.5;font-size:14px;white-space:pre-wrap;word-wrap:break-word;
 }
