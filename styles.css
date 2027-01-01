@@ -366,6 +366,9 @@ h1{font-family:var(--serif);font-weight:400;font-size:28px;margin:6px 0 0;letter
   box-shadow:0 2px 6px rgba(15,23,42,.04);transition:background .15s,color .15s,transform .15s var(--spring);
 }
 .act-btn:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
+.speak-btn{display:inline-flex;align-items:center;gap:4px;padding:4px 9px}
+.speak-btn img{width:16px;height:16px;object-fit:contain;display:block}
+.speak-btn.speaking{background:var(--accent-soft);color:var(--accent);border-color:rgba(22,163,74,.28)}
 
 /* Liquid Glass Thinking Card */
 .think-card{

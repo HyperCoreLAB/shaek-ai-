@@ -264,7 +264,8 @@ function thoughtHead(m) {
 function answerActions(m) {
   if (m.typing) return '';
   if (m.err && m.retryQ) return `<div class="actions"><button class="act-btn" data-retry="${m.id}">↻ Retry</button></div>`;
-  return '';
+  if (m.err) return '';
+  return `<div class="actions"><button class="act-btn speak-btn" data-speak="${m.id}" title="Read aloud"><img src="icons/tts.png?v=2" alt=""></button></div>`;
 }
 
 function render() {
@@ -506,10 +507,6 @@ async function ask(overrideText) {
     broadcast({ type: 'ANSWER', text: reply, secs });
     busy = false; $('send').disabled = false;
     render(); animateAnswer(ans);
-    if (ttsOn && window.speechSynthesis && !document.body.classList.contains('min')) {
-      speechSynthesis.cancel();
-      speechSynthesis.speak(new SpeechSynthesisUtterance(reply.replace(/[*#>]/g, '')));
-    }
     return;
   } catch (err) {
     if (sid !== session) return;
@@ -625,11 +622,6 @@ $('effortPop').onclick = (e) => {
   closeAllPops();
 };
 
-$('ttsBtn').onclick = () => {
-  ttsOn = !ttsOn;
-  $('ttsBtn').classList.toggle('active', ttsOn);
-  if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel();
-};
 function toggleTokPop(e) {
   e.stopPropagation();
   const open = $('tokPop').hidden;
@@ -652,6 +644,21 @@ $('tokClearOne').onclick = (e) => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
 
 $('messages').addEventListener('click', (e) => {
+  const speakBtn = e.target.closest('[data-speak]');
+  if (speakBtn) {
+    if (!window.speechSynthesis || document.body.classList.contains('min')) return;
+    const wasSpeaking = speakBtn.classList.contains('speaking');
+    speechSynthesis.cancel();
+    document.querySelectorAll('.speak-btn.speaking').forEach((b) => b.classList.remove('speaking'));
+    if (wasSpeaking) return;
+    const m = history.find((x) => String(x.id) === speakBtn.dataset.speak);
+    if (!m) return;
+    const u = new SpeechSynthesisUtterance(m.text.replace(/[*#>]/g, ''));
+    speakBtn.classList.add('speaking');
+    u.onend = u.onerror = () => speakBtn.classList.remove('speaking');
+    speechSynthesis.speak(u);
+    return;
+  }
   const retryBtn = e.target.closest('[data-retry]');
   if (retryBtn) {
     const m = history.find((x) => String(x.id) === retryBtn.dataset.retry);
