@@ -5,8 +5,8 @@ const PARENT_ORIGIN = 'https://www.free4talk.com';
 const standalone = window.parent === window;
 const $ = (id) => document.getElementById(id);
 
-const STYLE_DALIL = 'Same language. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
-const STYLE_BRIEF = 'Same language. Ultra-short 1-2 sentence answer with 1 key Quran/Hadith reference. Under 70 words.';
+const STYLE_DALIL = 'Same language. Never say "Wa alaikum assalam" unless user said Salam. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
+const STYLE_BRIEF = 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1-2 sentence answer with 1 Quran/Hadith ref. Under 70 words.';
 const DAILY = [
   { t: '"Verily, with hardship comes ease."', r: 'Quran 94:6 (Surah Ash-Sharh)' },
   { t: '"The best among you are those who have the best manners and character."', r: 'Sahih al-Bukhari 3559' },
@@ -305,9 +305,16 @@ async function ask(overrideText) {
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
     const model = selModel, focus = selFocus;
+    const low = text.toLowerCase().replace(/[!.,?]+$/g, '').trim();
+    const isCasualHi = /^(hi+|he+y+|hello+|hlo|yo|good\s*(morning|afternoon|evening))$/.test(low);
+    const isSalam = /^(salam|salaam|assalam|as-salam|assalamu\s*alaikum|as-salamu\s*alaykum|salam\s*alaikum|aoa|slm)/.test(low);
     const style = (dalilPlus ? STYLE_DALIL : STYLE_BRIEF) + ` Focus: ${focus} (unified Islam, no sect labels).`;
-    const key = `${model}|${focus}|${dalilPlus ? 1 : 0}|${text.toLowerCase()}`;
-    let reply = cache.get(key);
+    const key = `${model}|${focus}|${dalilPlus ? 1 : 0}|${low}`;
+    let reply = isCasualHi
+      ? 'Hello! How can I help you today?'
+      : isSalam && low.length <= 28
+        ? 'Wa alaikum assalam! How can I help you today?'
+        : cache.get(key);
     if (!reply) {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
       messages[messages.length - 1].content += '\n[' + style + ']';
