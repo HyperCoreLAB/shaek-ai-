@@ -112,6 +112,8 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
 .hdr-btn:hover{background:#fff;color:var(--ink);transform:translateY(-1px)}
 .hdr-btn:active{transform:scale(.92)}
 .hdr-btn.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(22,163,74,.28)}
+.opt-ico{width:18px;height:18px;object-fit:contain;display:block;pointer-events:none}
+.opt-ico.lg{width:20px;height:20px}
 .room-pill{
   display:inline-flex;align-items:center;gap:5px;height:28px;
   background:rgba(255,255,255,.72);border:1px solid var(--rim);border-radius:999px;

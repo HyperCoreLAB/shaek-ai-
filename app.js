@@ -363,7 +363,6 @@ function toggleHistPop(e) {
 $('newChat').onclick = toggleHistPop;
 $('mobNew').onclick = clearAll;
 $('histNew').onclick = clearAll;
-$('plus').onclick = clearAll;
 
 $('histList').onclick = (e) => {
   const del = e.target.closest('[data-del]');
