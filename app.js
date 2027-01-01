@@ -68,9 +68,32 @@ const TOK_KEY = 'shaek_tokens_v1';
 const CACHE_KEY = 'shaek_cache_v1';
 const PROVIDERS = ['Fanar', 'NVIDIA', 'Groq', 'OpenRouter'];
 
+const EFFORTS = {
+  Low: {
+    typingMs: 3500,
+    persona: 'Effort: Low (Quick Direct persona). Give the shortest 1-sentence answer with 1 exact Quran/Hadith reference. Zero filler. Max 55 words.',
+  },
+  Medium: {
+    typingMs: 6500,
+    persona: 'Effort: Medium (Balanced Teacher persona). Give a warm, clear 1-2 sentence answer followed by 2-3 concise Quran Surah:Ayah & authentic Hadith bullets. Max 115 words.',
+  },
+  High: {
+    typingMs: 8500,
+    persona: 'Effort: High (Detailed Scholar persona). Give a thorough direct ruling, Quranic context with exact Surah:Ayah, multiple Sahih Hadith references, and brief practical guidance. Max 155 words.',
+  },
+  Extra: {
+    typingMs: 10000,
+    persona: 'Effort: Extra (Deep Researcher persona). Provide analytical breakdown: direct ruling, cross-referenced Quran Ayat, Hadith collection & grading, and classical tafsir nuances. Max 190 words.',
+  },
+  Max: {
+    typingMs: 11500,
+    persona: 'Effort: Max (Exhaustive Study persona). Give a structured 4-part response: **Direct Ruling**, **Quranic Evidence** (Surah:Ayah), **Authentic Sunnah** (Bukhari/Muslim/Sunan), and **Wisdom & Nuances**. Max 230 words.',
+  },
+};
+
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
-let selFocus = 'Quran & Sunnah', selModel = 'Fanar', selLabel = 'Sonnet 5.6', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let selFocus = 'Quran & Sunnah', selModel = 'Fanar', selLabel = 'Sonnet 5.6', selEffort = 'Medium', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
 const seenParticipants = new Set();
 
@@ -233,8 +256,9 @@ function getHost() { return participants.find((p) => p.role === 'OWNER') || me; 
 function thoughtHead(m) {
   if (!m.secs || m.err) return '';
   const tier = TIERS[m.tier] || TIERS.sonnet;
+  const ef = m.effort && m.effort !== 'Medium' ? ` (${m.effort})` : '';
   const items = tier.steps.map((s) => `<div>✓ ${esc(s)}</div>`).join('');
-  return `<details class="thought"><summary>${esc(tier.title)} · ${m.secs}s ▾</summary><div>${items}</div></details>`;
+  return `<details class="thought"><summary>${esc(tier.title)}${esc(ef)} · ${m.secs}s ▾</summary><div>${items}</div></details>`;
 }
 
 function answerActions(m) {
@@ -306,7 +330,7 @@ function stopThinking() {
 function animateAnswer(msg) {
   cancelAnimationFrame(typingRaf);
   msg.typing = true; msg.shown = '';
-  const duration = (TIERS[msg.tier] || TIERS.sonnet).typingMs;
+  const duration = (EFFORTS[msg.effort] || EFFORTS.Medium).typingMs;
   const t0 = performance.now();
   const step = (now) => {
     const p = Math.min(1, (now - t0) / duration);
@@ -431,12 +455,12 @@ async function ask(overrideText) {
 
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
-    const model = selModel, focus = selFocus, tierKey = getTierKey(), tier = TIERS[tierKey];
+    const model = selModel, focus = selFocus, tierKey = getTierKey(), tier = TIERS[tierKey], ef = EFFORTS[selEffort] || EFFORTS.Medium;
     const low = text.toLowerCase().replace(/[!.,?]+$/g, '').trim();
     const isCasualHi = /^(hi+|he+y+|hello+|hlo|yo|good\s*(morning|afternoon|evening))$/.test(low);
     const isSalam = /^(salam|salaam|assalam|as-salam|assalamu\s*alaikum|as-salamu\s*alaykum|salam\s*alaikum|aoa|slm)/.test(low);
-    const style = (dalilPlus ? tier.dalil : tier.brief) + ` Focus: ${focus} (unified Islam, no sect labels).`;
-    const key = `${tierKey}|${model}|${focus}|${dalilPlus ? 1 : 0}|${low}`;
+    const style = ef.persona + ` Focus: ${focus} (unified Islam, no sect labels). Never say "Wa alaikum assalam" unless user said Salam.`;
+    const key = `${tierKey}|${selEffort}|${model}|${focus}|${low}`;
     let reply = isCasualHi
       ? 'Hello! How can I help you today?'
       : isSalam && low.length <= 28
@@ -455,7 +479,7 @@ async function ask(overrideText) {
     }
     if (sid !== session) return;
     const secs = stopThinking();
-    const ans = { id: nextId++, role: 'assistant', text: reply, secs, tier: tierKey, typing: true, shown: '' };
+    const ans = { id: nextId++, role: 'assistant', text: reply, secs, tier: tierKey, effort: selEffort, typing: true, shown: '' };
     history.push(ans);
     saveCurrentChat();
     broadcast({ type: 'ANSWER', text: reply, secs });
@@ -532,6 +556,8 @@ function closeAllPops() {
   document.querySelectorAll('.pop-active').forEach((el) => el.classList.remove('pop-active'));
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
   ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  if ($('modelMainView')) $('modelMainView').hidden = false;
+  if ($('effortView')) $('effortView').hidden = true;
 }
 function bindDropdown(btnId, menuId, onPick) {
   const btn = $(btnId), menu = $(menuId), wrap = btn.closest('.dd');
@@ -542,9 +568,9 @@ function bindDropdown(btnId, menuId, onPick) {
     if (opening) { menu.hidden = false; wrap.classList.add('open'); setPopOpen('.dock'); }
   };
   menu.onclick = (e) => {
-    const item = e.target.closest('.pop-item');
+    const item = e.target.closest('.pop-item:not(.effort-opt)');
     if (!item) return;
-    menu.querySelectorAll('.pop-item').forEach((b) => b.classList.remove('active'));
+    menu.querySelectorAll('.pop-item:not(.effort-opt)').forEach((b) => b.classList.remove('active'));
     item.classList.add('active');
     onPick(item.dataset.val, item.dataset.label || item.dataset.val);
     closeAllPops();
@@ -560,6 +586,27 @@ bindDropdown('modelBtn', 'modelMenu', (val, label) => {
   $('modelBtn').firstElementChild.textContent = label;
   $('modelTag').textContent = label;
 });
+
+$('effortOpenBtn').onclick = (e) => {
+  e.stopPropagation();
+  $('modelMainView').hidden = true;
+  $('effortView').hidden = false;
+};
+$('effortBackBtn').onclick = (e) => {
+  e.stopPropagation();
+  $('effortView').hidden = true;
+  $('modelMainView').hidden = false;
+};
+$('effortView').onclick = (e) => {
+  const opt = e.target.closest('.effort-opt');
+  if (!opt) return;
+  e.stopPropagation();
+  selEffort = opt.dataset.effort;
+  $('effortVal').textContent = selEffort;
+  $('effortView').querySelectorAll('.effort-opt').forEach((b) => b.classList.remove('active'));
+  opt.classList.add('active');
+  closeAllPops();
+};
 
 $('ttsBtn').onclick = () => {
   ttsOn = !ttsOn;
