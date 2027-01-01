@@ -10,6 +10,7 @@ const TIERS = {
     title: 'Deep Reasoning',
     stepSec: 1.8,
     typingMs: 10000,
+    persona: 'Persona: Senior Islamic Jurist & Tafsir Scholar (formal, authoritative, deeply scholarly). Structure: **Direct Ruling**, **Quran & Sahih Hadith Evidence**, and **Wisdom & Takeaway**.',
     steps: [
       'Deconstructing question nuances',
       'Cross-referencing Quranic verses & context',
@@ -17,44 +18,39 @@ const TIERS = {
       'Synthesizing scholarly consensus',
       'Composing structured dalil & wisdom',
     ],
-    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Structured 3-part answer: **Direct Ruling** (1-2 sentences), **Evidence** (Quran Surah:Ayah + multiple authentic Hadith refs), **Wisdom & Takeaway** (1 sentence). Max 180 words.',
-    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Concise deep ruling + 2 authentic Quran/Hadith proofs. Max 100 words.',
   },
   opus: {
     title: 'Analytical Thinking',
     stepSec: 2.0,
     typingMs: 8500,
+    persona: 'Persona: Classical Hadith & Fiqh Analyst (precise, analytical, evidence-first). Focus on exact Surah:Ayah, Hadith collections/gradings, and logical clarity.',
     steps: [
       'Analyzing core Islamic principle',
       'Searching Quranic verses & tafsir',
       'Verifying authentic Hadith references',
       'Structuring clear answer with evidence',
     ],
-    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Analytical 1-2 sentence direct answer + rich **Evidence** bullets (Quran Surah:Ayah, authentic Hadith). Max 140 words.',
-    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Crisp 1-2 sentence answer + 1 strong Quran/Hadith proof. Max 80 words.',
   },
   sonnet: {
     title: 'Thinking',
     stepSec: 1.8,
     typingMs: 6500,
+    persona: 'Persona: Warm Mosque Teacher & Mentor (gentle, clear, relatable everyday Islamic guidance with 2-3 authentic Quran/Sunnah proofs).',
     steps: [
       'Understanding your question',
       'Checking Quran & Sunnah references',
       'Drafting clear concise response',
     ],
-    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Warm, balanced 1-2 sentence answer + 2-3 short **Evidence** bullets (Quran Surah:Ayah, Hadith ref). Max 110 words.',
-    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Friendly 1-2 sentence answer + 1 Quran/Hadith ref. Max 70 words.',
   },
   haiku: {
     title: 'Fast Lookup',
     stepSec: 1.0,
     typingMs: 3000,
+    persona: 'Persona: Instant Islamic Reference Card (ultra-crisp, zero filler, 1-sentence ruling + 1 exact Quran/Hadith citation).',
     steps: [
       'Quick lookup',
       'Formatting instant answer',
     ],
-    dalil: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1 sentence answer + 1 exact Quran/Hadith ref. Max 60 words.',
-    brief: 'Same language. Never say "Wa alaikum assalam" unless user said Salam. Ultra-short 1 sentence answer + 1 citation. Max 45 words.',
   },
 };
 const DAILY = [
@@ -263,7 +259,7 @@ function openChat(cid) {
 }
 
 const hr = new Date().getHours();
-$('greeting').textContent = hr < 12 ? 'Assalamu Alaikum' : hr < 18 ? 'Barakallahu Feek' : 'Fi Amanillah';
+$('greeting').textContent = hr < 12 ? 'Peace & Blessings' : hr < 18 ? 'Blessed Afternoon' : 'Peaceful Evening';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -526,8 +522,8 @@ async function ask(overrideText) {
     const low = text.toLowerCase().replace(/[!.,?]+$/g, '').trim();
     const isCasualHi = /^(hi+|he+y+|hello+|hlo|yo|good\s*(morning|afternoon|evening))$/.test(low);
     const isSalam = /^(salam|salaam|assalam|as-salam|assalamu\s*alaikum|as-salamu\s*alaykum|salam\s*alaikum|aoa|slm)/.test(low);
-    const style = ef.persona + ` Focus: ${focus} (unified Islam, no sect labels). Never say "Wa alaikum assalam" unless user said Salam.`;
-    const key = `${tierKey}|${selEffort}|${model}|${focus}|${low}`;
+    const style = `${tier.persona} ${ef.persona} Focus: ${focus} (unified Islam, no sect labels). Never say "Wa alaikum assalam" unless user said Salam.`;
+    const key = `${selLabel}|${selEffort}|${model}|${focus}|${low}`;
     let reply = isCasualHi
       ? 'Hello! How can I help you today?'
       : isSalam && low.length <= 28
