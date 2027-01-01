@@ -113,8 +113,7 @@ function thoughtHead(m) {
 function answerActions(m) {
   if (m.typing) return '';
   if (m.err && m.retryQ) return `<div class="actions"><button class="act-btn" data-retry="${m.id}">↻ Retry</button></div>`;
-  if (m.err) return '';
-  return `<div class="actions"><button class="act-btn" data-copy="${m.id}">Copy</button></div>`;
+  return '';
 }
 
 function render() {
@@ -446,17 +445,6 @@ $('chips').addEventListener('click', (e) => {
 });
 
 $('messages').addEventListener('click', (e) => {
-  const copyBtn = e.target.closest('[data-copy]');
-  if (copyBtn) {
-    const m = history.find((x) => String(x.id) === copyBtn.dataset.copy);
-    if (m && navigator.clipboard) {
-      navigator.clipboard.writeText(m.text).then(() => {
-        copyBtn.textContent = 'Copied ✓';
-        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
-      }).catch(() => {});
-    }
-    return;
-  }
   const retryBtn = e.target.closest('[data-retry]');
   if (retryBtn) {
     const m = history.find((x) => String(x.id) === retryBtn.dataset.retry);
