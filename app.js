@@ -84,7 +84,7 @@ function renderTokensUI() {
   const b = $('tokBadge'); if (b) b.textContent = pctLeft + '%';
   const cp = $('chatTokPct'); if (cp) cp.textContent = pctLeft + '%';
   const ring = $('tokRing'); if (ring) ring.style.setProperty('--pct', pctLeft + '%');
-  const ap = $('tokActiveProv'); if (ap) ap.textContent = tokStats.lastProv || 'Fanar';
+  const ap = $('tokActiveProv'); if (ap) ap.textContent = 'Claude';
   const td = $('tokToday'); if (td) td.textContent = `${pctLeft}% left (${tokStats.dayTotal.toLocaleString()} / 50k)`;
   const bar = $('tokTodayBar'); if (bar) bar.style.width = pctLeft + '%';
   const ti = $('tokIn'); if (ti) ti.textContent = fmtTok(tokStats.inTok);
@@ -93,15 +93,12 @@ function renderTokensUI() {
   const ta = $('tokTotalAll'); if (ta) ta.textContent = `All-time: ${tokStats.total.toLocaleString()} tokens`;
   const provBox = $('tokProvs');
   if (provBox) {
-    provBox.innerHTML = PROVIDERS.map((p) => {
-      const on = p === tokStats.lastProv ? ' on' : '';
-      return `<div class="tok-prov${on}"><span><i class="pdot"></i>${p}</span><b>${fmtTok(tokStats.byProv[p] || 0)}</b></div>`;
-    }).join('');
+    provBox.innerHTML = `<div class="tok-prov on"><span><i class="pdot"></i>Claude</span><b>${fmtTok(tokStats.total)}</b></div>`;
   }
   const listBox = $('tokList');
   if (listBox) {
     listBox.innerHTML = tokStats.log.length
-      ? tokStats.log.map((x) => `<div class="tok-entry"><span class="tq">${esc(x.q)}</span><span class="tm">${esc(x.p)} · ${x.t ? fmtTok(x.t) : '0 (cached)'}</span></div>`).join('')
+      ? tokStats.log.map((x) => `<div class="tok-entry"><span class="tq">${esc(x.q)}</span><span class="tm">${x.t ? 'Claude · ' + fmtTok(x.t) : '0 (cached)'}</span></div>`).join('')
       : '<div class="hist-empty">No token usage yet.</div>';
   }
 }
