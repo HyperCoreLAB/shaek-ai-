@@ -691,9 +691,9 @@ body.min .greet{font-size:15px}
   .hyper-pop.up.right,
   .hyper-pop.mac-up,
   .effort-pop{
-    position:fixed;left:10px;right:10px;bottom:116px;top:auto;
+    position:fixed;left:10px;right:10px;bottom:86px;top:auto;
     width:auto !important;min-width:0;max-width:none;
-    max-height:calc(100vh - 150px);overflow-y:auto;
+    max-height:calc(100vh - 120px);overflow-y:auto;
     transform-origin:bottom center;
   }
   .mob-logo{display:block}
@@ -712,29 +712,34 @@ body.min .greet{font-size:15px}
   .bubble,.body{font-size:13.5px}
   .bubble{max-width:90%}
   .think-card{max-width:100%}
-  .dock{padding:4px 8px 6px;gap:5px}
-  .composer{border-radius:22px;padding:8px 10px 8px}
+  .dock{padding:4px 6px 6px;gap:5px}
+  .composer{border-radius:22px;padding:8px 8px 7px}
   textarea{font-size:14px;min-height:24px;padding:2px 4px}
-  .controls{flex-wrap:wrap;gap:6px;margin-top:6px}
-  .controls>.group{max-width:100%}
-  .controls>.group:first-child{width:100%}
-  .controls>.group:last-child{width:100%;gap:5px;flex-wrap:nowrap}
-  .controls .glass-pill{white-space:nowrap;padding:5px 9px;font-size:11.5px;gap:4px}
-  .controls .tok-chat-btn{padding:5px 8px !important;gap:4px !important}
-  .controls .claude-ico{width:13px;height:13px}
-  .controls .ef-inline{font-size:11px}
-  .controls #mic{margin-left:auto;width:30px;height:30px;flex:none}
-  .controls #send{width:30px;height:30px;flex:none}
-  .controls #mic svg,.controls #send svg{width:14px;height:14px}
+  .controls{flex-wrap:nowrap;gap:4px;margin-top:6px;align-items:center}
+  .controls>.group{display:flex;align-items:center;gap:4px;min-width:0}
+  .controls>.group:first-child{flex:0 1 auto}
+  .controls>.group:last-child{flex:0 0 auto;margin-left:auto}
+  .controls .dd{min-width:0}
+  .controls .glass-pill{white-space:nowrap;padding:4px 7px;font-size:10.5px;gap:3px;max-width:100%}
+  .controls #madhabBtn span{overflow:hidden;text-overflow:ellipsis;max-width:86px;display:inline-block}
+  .controls .tok-chat-btn{padding:4px 6px !important;gap:3px !important}
+  .controls .tok-ring{width:10px;height:10px}
+  .controls .claude-ico{width:12px;height:12px;margin-right:0}
+  .controls .ef-inline{display:none}
+  .controls .chev{width:5px;height:5px}
+  .controls #mic,.controls #send{width:27px;height:27px;flex:none}
+  .controls #mic svg,.controls #send svg{width:13px;height:13px}
   .chips{justify-content:flex-start}
   .chip{font-size:11.5px;padding:4px 10px}
   footer{font-size:10px;line-height:1.35}
   .set-win{height:min(520px,88vh);border-radius:20px}
   .th-win{height:min(480px,84vh);border-radius:20px}
 }
-@media(max-width:360px){
-  .controls .glass-pill{padding:4px 7px;font-size:11px;gap:3px}
-  .controls .tok-chat-btn{padding:4px 7px !important}
-  .controls .ef-inline{font-size:10.5px}
-  .controls #mic,.controls #send{width:28px;height:28px}
+@media(max-width:350px){
+  .controls{gap:3px}
+  .controls>.group{gap:3px}
+  .controls .glass-pill{padding:4px 5.5px;font-size:10px;gap:2.5px}
+  .controls #madhabBtn span{max-width:74px}
+  .controls .tok-chat-btn{padding:4px 5px !important}
+  .controls #mic,.controls #send{width:25px;height:25px}
 }
