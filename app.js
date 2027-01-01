@@ -5,7 +5,14 @@ const PARENT_ORIGIN = 'https://www.free4talk.com';
 const standalone = window.parent === window;
 const $ = (id) => document.getElementById(id);
 
-const STYLE_RULE = 'Same language. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
+const STYLE_DALIL = 'Same language. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
+const STYLE_BRIEF = 'Same language. Ultra-short 1-2 sentence answer with 1 key Quran/Hadith reference. Under 70 words.';
+const DAILY = [
+  { t: '"Verily, with hardship comes ease."', r: 'Quran 94:6 (Surah Ash-Sharh)' },
+  { t: '"The best among you are those who have the best manners and character."', r: 'Sahih al-Bukhari 3559' },
+  { t: '"Whoever treads a path in search of knowledge, Allah will make easy for him the path to Paradise."', r: 'Sahih Muslim 2699' },
+  { t: '"Allah does not burden a soul beyond that it can bear."', r: 'Quran 2:286 (Surah Al-Baqarah)' },
+];
 const STEPS = [
   'Analyzing your question',
   'Searching Quranic verses & tafsir',
@@ -17,6 +24,7 @@ const cache = new Map();
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
+let selMadhab = 'General', selModel = 'Fanar', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 const seenParticipants = new Set();
 
 const hr = new Date().getHours();
@@ -255,12 +263,13 @@ async function ask(overrideText) {
 
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
-    const model = $('model').value, madhab = $('madhab').value;
-    const key = `${model}|${madhab}|${text.toLowerCase()}`;
+    const model = selModel, madhab = selMadhab;
+    const style = dalilPlus ? STYLE_DALIL : STYLE_BRIEF;
+    const key = `${model}|${madhab}|${dalilPlus ? 1 : 0}|${text.toLowerCase()}`;
     let reply = cache.get(key);
     if (!reply) {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
-      messages[messages.length - 1].content += '\n[' + STYLE_RULE + ']';
+      messages[messages.length - 1].content += '\n[' + style + ']';
       reply = await fetchWithRetry({ messages, model, madhab });
       cache.set(key, reply);
     }
@@ -271,6 +280,10 @@ async function ask(overrideText) {
     broadcast({ type: 'ANSWER', text: reply, secs });
     busy = false; $('send').disabled = false;
     render(); animateAnswer(ans);
+    if (ttsOn && window.speechSynthesis && !document.body.classList.contains('min')) {
+      speechSynthesis.cancel();
+      speechSynthesis.speak(new SpeechSynthesisUtterance(reply.replace(/[*#>]/g, '')));
+    }
     return;
   } catch (err) {
     if (sid !== session) return;
@@ -298,7 +311,66 @@ $('input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.
 $('newChat').onclick = clearAll;
 $('mobNew').onclick = clearAll;
 $('plus').onclick = clearAll;
-$('model').onchange = () => { $('modelTag').textContent = $('model').options[$('model').selectedIndex].text; };
+
+// HyperOS 4 custom popups (Madhab, Model, Daily Ayah)
+function closeAllPops() {
+  document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
+  ['madhabMenu', 'modelMenu', 'dailyPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+}
+function bindDropdown(btnId, menuId, onPick) {
+  const btn = $(btnId), menu = $(menuId), wrap = btn.closest('.dd');
+  btn.onclick = (e) => {
+    e.stopPropagation();
+    const opening = menu.hidden;
+    closeAllPops();
+    if (opening) { menu.hidden = false; wrap.classList.add('open'); }
+  };
+  menu.onclick = (e) => {
+    const item = e.target.closest('.pop-item');
+    if (!item) return;
+    menu.querySelectorAll('.pop-item').forEach((b) => b.classList.remove('active'));
+    item.classList.add('active');
+    onPick(item.dataset.val, item.dataset.label || item.dataset.val);
+    closeAllPops();
+  };
+}
+bindDropdown('madhabBtn', 'madhabMenu', (val) => {
+  selMadhab = val;
+  $('madhabBtn').firstElementChild.textContent = val;
+});
+bindDropdown('modelBtn', 'modelMenu', (val, label) => {
+  selModel = val;
+  $('modelBtn').firstElementChild.textContent = label;
+  $('modelTag').textContent = label;
+});
+
+function showDaily() {
+  const item = DAILY[dailyIdx % DAILY.length];
+  $('dailyText').textContent = item.t;
+  $('dailyRef').textContent = item.r;
+}
+$('dailyBtn').onclick = (e) => {
+  e.stopPropagation();
+  const open = $('dailyPop').hidden;
+  closeAllPops();
+  if (open) { showDaily(); $('dailyPop').hidden = false; }
+};
+$('dailyNext').onclick = (e) => { e.stopPropagation(); dailyIdx++; showDaily(); };
+$('dailyAsk').onclick = () => {
+  const item = DAILY[dailyIdx % DAILY.length];
+  closeAllPops();
+  ask(`Briefly explain the meaning and lesson of ${item.r}: ${item.t}`);
+};
+$('dalilBtn').onclick = () => {
+  dalilPlus = !dalilPlus;
+  $('dalilBtn').classList.toggle('active', dalilPlus);
+};
+$('ttsBtn').onclick = () => {
+  ttsOn = !ttsOn;
+  $('ttsBtn').classList.toggle('active', ttsOn);
+  if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel();
+};
+document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop')) closeAllPops(); });
 
 $('chips').addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');
