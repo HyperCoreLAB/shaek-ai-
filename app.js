@@ -6,19 +6,28 @@ const standalone = window.parent === window;
 const $ = (id) => document.getElementById(id);
 
 const STYLE_RULE = 'Same language. 1-2 sentence answer + short Evidence bullets (Quran Surah:Ayah, Hadith ref). Under 130 words.';
-const STEPS = ['Thinking...', 'Checking Quran & authentic Hadith...', 'Reviewing scholarly evidence...', 'Preparing a concise answer...'];
+const STEPS = [
+  'Analyzing your question',
+  'Searching Quranic verses & tafsir',
+  'Verifying authentic Hadith & citations',
+  'Structuring shortest answer with evidence',
+];
+const TYPING_MS = 10000; // 10s smooth typing reveal
 const cache = new Map();
 
-let me = null, participants = [], history = [], busy = false, recognition = null;
-let thinkTimer = null, thinkStart = 0, typingRaf = 0;
-const TYPING_MS = 15000;
+let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
+let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
 const seenParticipants = new Set();
 
 const hr = new Date().getHours();
 $('greeting').textContent = 'Good ' + (hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening');
 
-function esc(s) { return s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-function inline(s) { return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>'); }
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function inline(s) {
+  return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+}
 function renderMarkdown(text) {
   const out = []; let list = false;
   for (const raw of esc(text).split('\n')) {
@@ -45,49 +54,79 @@ function mkFrame(src, cls) {
 }
 function getHost() { return participants.find((p) => p.role === 'OWNER') || me; }
 
+function thoughtHead(m) {
+  if (!m.secs || m.err) return '';
+  const items = STEPS.map((s) => `<div>✓ ${esc(s)}</div>`).join('');
+  return `<details class="thought"><summary>Thought for ${m.secs}s ▾</summary><div>${items}</div></details>`;
+}
+
+function answerActions(m) {
+  if (m.typing) return '';
+  if (m.err && m.retryQ) return `<div class="actions"><button class="act-btn" data-retry="${m.id}">↻ Retry</button></div>`;
+  if (m.err) return '';
+  return `<div class="actions"><button class="act-btn" data-copy="${m.id}">Copy</button></div>`;
+}
+
 function render() {
-  $('hero').hidden = history.length > 0 || busy;
-  $('messages').hidden = history.length === 0 && !busy;
+  const hasChat = history.length > 0 || busy;
+  $('hero').hidden = hasChat;
+  $('chips').hidden = hasChat;
+  $('messages').hidden = !hasChat;
   const box = $('messages');
   box.innerHTML = '';
+
   for (const m of history) {
     const row = document.createElement('div');
     if (m.role === 'user') {
       row.className = 'row q';
-      if (!standalone && m.from) row.appendChild(mkFrame(profileUrl('name', m.from, '&fontSize=12px&color=%236b6a65&fontWeight=600'), 'who'));
+      if (!standalone && m.from) row.appendChild(mkFrame(profileUrl('name', m.from, '&fontSize=11px&color=%236d6b65&fontWeight=600'), 'who'));
       const b = document.createElement('div'); b.className = 'bubble'; b.textContent = m.text;
       row.appendChild(b);
     } else {
       row.className = 'row a' + (m.err ? ' err' : '');
-      const img = document.createElement('img'); img.src = 'logo.png'; row.appendChild(img);
-      const body = document.createElement('div'); body.className = 'body';
-      const head = m.secs && !m.err
-        ? `<details class="thought"><summary>Thought for ${m.secs}s</summary><div>Checked Quran, Hadith and scholarly sources, then wrote the shortest answer with evidence.</div></details>`
-        : '';
-      m.head = head;
-      if (m.typing) { body.innerHTML = head + renderMarkdown(m.shown || '') + '<span class="cursor"></span>'; m.bodyEl = body; }
-      else body.innerHTML = head + renderMarkdown(m.text);
+      const img = document.createElement('img'); img.src = 'logo.png'; img.alt = 'Shaek'; row.appendChild(img);
+      const body = document.createElement('div'); body.className = 'body'; body.dataset.mid = String(m.id);
+      const content = m.typing ? renderMarkdown(m.shown || '') + '<span class="cursor"></span>' : renderMarkdown(m.text);
+      body.innerHTML = thoughtHead(m) + content + answerActions(m);
       row.appendChild(body);
     }
     box.appendChild(row);
   }
+
   if (busy) {
     const row = document.createElement('div'); row.className = 'row a';
-    row.innerHTML = '<img src="logo.png"><div class="body"><div class="thinking"><span class="dot"></span><span class="shimmer" id="thinkTxt">Thinking...</span></div></div>';
+    const lis = STEPS.map((s, idx) => `<li data-step="${idx}"><span>•</span><span>${esc(s)}</span></li>`).join('');
+    row.innerHTML = `<img src="logo.png" alt="Shaek"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">Thinking</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul><div class="think-bar"><i id="thinkBar"></i></div></div></div>`;
     box.appendChild(row);
+    updateThinkingUI();
   }
   box.scrollTop = box.scrollHeight;
 }
 
-function startThinking() {
-  thinkStart = Date.now(); let i = 0;
-  clearInterval(thinkTimer);
-  thinkTimer = setInterval(() => {
-    i = (i + 1) % STEPS.length;
-    const t = $('thinkTxt'); if (t) t.textContent = STEPS[i];
-  }, 1800);
+function updateThinkingUI() {
+  const elapsed = (Date.now() - thinkStart) / 1000;
+  const secEl = $('thinkSec'); if (secEl) secEl.textContent = elapsed.toFixed(1) + 's';
+  const pct = Math.min(96, (elapsed / 10) * 100);
+  const bar = $('thinkBar'); if (bar) bar.style.width = pct + '%';
+  const activeIdx = Math.min(STEPS.length - 1, Math.floor(elapsed / 2.2));
+  const ul = $('thinkSteps');
+  if (ul) {
+    ul.querySelectorAll('li').forEach((li, idx) => {
+      li.className = idx < activeIdx ? 'done' : idx === activeIdx ? 'active' : '';
+      li.firstChild.textContent = idx < activeIdx ? '✓' : idx === activeIdx ? '◉' : '•';
+    });
+  }
 }
-function stopThinking() { clearInterval(thinkTimer); return Math.max(1, Math.round((Date.now() - thinkStart) / 1000)); }
+
+function startThinking() {
+  thinkStart = Date.now();
+  clearInterval(thinkTimer);
+  thinkTimer = setInterval(updateThinkingUI, 120);
+}
+function stopThinking() {
+  clearInterval(thinkTimer);
+  return Math.max(0.5, Number(((Date.now() - thinkStart) / 1000).toFixed(1)));
+}
 
 function animateAnswer(msg) {
   cancelAnimationFrame(typingRaf);
@@ -96,10 +135,11 @@ function animateAnswer(msg) {
   const step = (now) => {
     const p = Math.min(1, (now - t0) / TYPING_MS);
     msg.shown = msg.text.slice(0, Math.floor(msg.text.length * p));
-    const el = msg.bodyEl, box = $('messages');
-    if (el && el.isConnected) {
-      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
-      el.innerHTML = msg.head + renderMarkdown(msg.shown) + (p < 1 ? '<span class="cursor"></span>' : '');
+    const el = document.querySelector(`[data-mid="${msg.id}"]`);
+    const box = $('messages');
+    if (el) {
+      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 90;
+      el.innerHTML = thoughtHead(msg) + renderMarkdown(msg.shown) + (p < 1 ? '<span class="cursor"></span>' : answerActions({ ...msg, typing: false }));
       if (near) box.scrollTop = box.scrollHeight;
     }
     if (p < 1) typingRaf = requestAnimationFrame(step);
@@ -109,7 +149,9 @@ function animateAnswer(msg) {
 }
 
 function renderPeople() {
-  $('count').textContent = participants.length || 1;
+  const n = participants.length || 1;
+  $('count').textContent = n;
+  $('topCount').textContent = n;
   const box = $('people'); box.innerHTML = '';
   const host = getHost();
   participants.filter((p) => !host || p.id !== host.id).forEach((p) => box.appendChild(mkFrame(profileUrl('avatar', p.id))));
@@ -117,10 +159,17 @@ function renderPeople() {
     const el = $('me'); el.textContent = '';
     el.appendChild(mkFrame(profileUrl('avatar', host.id)));
     const hn = $('hostName');
-    hn.src = profileUrl('name', host.id, '&fontSize=20px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
+    hn.src = profileUrl('name', host.id, '&fontSize=21px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
     hn.hidden = false;
     $('comma').hidden = false;
-  } else { $('hostName').hidden = true; $('comma').hidden = true; }
+  } else {
+    $('hostName').hidden = true;
+    $('comma').hidden = true;
+  }
+}
+
+function serializeHistory() {
+  return history.slice(-30).map(({ role, text, err, secs, from }) => ({ role, text, err: !!err, secs: secs || 0, from }));
 }
 
 function broadcast(data, onlyTo) {
@@ -141,7 +190,7 @@ window.addEventListener('message', (e) => {
       const fresh = participants.filter((p) => me && p.id !== me.id && !seenParticipants.has(p.id));
       participants.forEach((p) => seenParticipants.add(p.id));
       if (fresh.length && me && me.role === 'OWNER' && history.length)
-        broadcast({ type: 'SYNC_STATE', history }, fresh.map((p) => p.id));
+        broadcast({ type: 'SYNC_STATE', history: serializeHistory() }, fresh.map((p) => p.id));
       renderPeople();
       break;
     }
@@ -151,36 +200,65 @@ window.addEventListener('message', (e) => {
       break;
     case 'MESSAGE': {
       const d = m.data || {};
-      if (d.type === 'QUESTION' && typeof d.text === 'string') history.push({ role: 'user', text: d.text.slice(0, 4000), from: m.from });
-      else if (d.type === 'ANSWER' && typeof d.text === 'string') {
-        const a = { role: 'assistant', text: d.text.slice(0, 8000), err: !!d.err, secs: Number(d.secs) || 0 };
+      if (d.type === 'QUESTION' && typeof d.text === 'string') {
+        history.push({ id: nextId++, role: 'user', text: d.text.slice(0, 4000), from: m.from });
+        render();
+      } else if (d.type === 'ANSWER' && typeof d.text === 'string') {
+        const a = { id: nextId++, role: 'assistant', text: d.text.slice(0, 8000), err: !!d.err, secs: Number(d.secs) || 0, typing: !d.err, shown: '' };
         history.push(a); render();
         if (!a.err) animateAnswer(a);
-        break;
+      } else if (d.type === 'CLEAR') {
+        cancelAnimationFrame(typingRaf); history = []; render();
+      } else if (d.type === 'SYNC_STATE' && Array.isArray(d.history) && !history.length) {
+        history = d.history.slice(-30).map((x) => ({
+          id: nextId++, role: x.role === 'user' ? 'user' : 'assistant',
+          text: String(x.text).slice(0, 8000), err: !!x.err, secs: Number(x.secs) || 0,
+          from: typeof x.from === 'string' ? x.from : undefined,
+        }));
+        render();
       }
-      else if (d.type === 'CLEAR') history = [];
-      else if (d.type === 'SYNC_STATE' && Array.isArray(d.history) && !history.length)
-        history = d.history.slice(-50).map((x) => ({ role: x.role === 'user' ? 'user' : 'assistant', text: String(x.text).slice(0, 8000), err: !!x.err, secs: Number(x.secs) || 0, from: typeof x.from === 'string' ? x.from : undefined }));
-      render();
       break;
     }
   }
 });
 
 function stopAudio() {
+  listening = false;
+  $('mic').classList.remove('listening');
   try { if (recognition) recognition.stop(); } catch {}
   if (window.speechSynthesis) speechSynthesis.cancel();
 }
 
-async function ask() {
-  const text = $('input').value.trim();
+async function fetchWithRetry(payload) {
+  let lastErr;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const r = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
+      return j.reply;
+    } catch (e) {
+      lastErr = e;
+      if (attempt === 0) await new Promise((res) => setTimeout(res, 500));
+    }
+  }
+  throw lastErr;
+}
+
+async function ask(overrideText) {
+  const text = (typeof overrideText === 'string' ? overrideText : $('input').value).trim();
   if (!text || busy) return;
+  const sid = ++session;
   busy = true; $('send').disabled = true;
   $('input').value = ''; $('input').style.height = 'auto';
-  history.push({ role: 'user', text, from: me ? me.id : undefined });
+  history.push({ id: nextId++, role: 'user', text, from: me ? me.id : undefined });
   broadcast({ type: 'QUESTION', text });
   startThinking(); render();
-  let secs = 1;
+
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
     const model = $('model').value, madhab = $('madhab').value;
@@ -188,45 +266,82 @@ async function ask() {
     let reply = cache.get(key);
     if (!reply) {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
-      const last = messages[messages.length - 1];
-      last.content = last.content + '\n[' + STYLE_RULE + ']';
-      const r = await fetch(WORKER_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ messages, model, madhab }),
-      });
-      const j = await r.json();
-      if (!r.ok || j.error) throw new Error(j.error || 'Request failed');
-      reply = j.reply;
+      messages[messages.length - 1].content += '\n[' + STYLE_RULE + ']';
+      reply = await fetchWithRetry({ messages, model, madhab });
       cache.set(key, reply);
     }
-    secs = stopThinking();
-    const ans = { role: 'assistant', text: reply, secs };
+    if (sid !== session) return;
+    const secs = stopThinking();
+    const ans = { id: nextId++, role: 'assistant', text: reply, secs, typing: true, shown: '' };
     history.push(ans);
     broadcast({ type: 'ANSWER', text: reply, secs });
     busy = false; $('send').disabled = false;
     render(); animateAnswer(ans);
     return;
   } catch (err) {
+    if (sid !== session) return;
     stopThinking();
-    history.push({ role: 'assistant', text: 'Error: ' + err.message, err: true });
+    history.push({ id: nextId++, role: 'assistant', text: 'Could not reach Shaek AI (' + err.message + ').', err: true, retryQ: text });
   }
   busy = false; $('send').disabled = false;
   render();
 }
 
-function clearAll() { cancelAnimationFrame(typingRaf); history = []; broadcast({ type: 'CLEAR' }); render(); }
+function clearAll() {
+  session++;
+  stopThinking();
+  cancelAnimationFrame(typingRaf);
+  busy = false; $('send').disabled = false;
+  history = [];
+  broadcast({ type: 'CLEAR' });
+  render();
+}
 
-$('send').onclick = ask;
+// Event bindings
+$('send').onclick = () => ask();
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
-$('input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 140) + 'px'; });
+$('input').addEventListener('input', (e) => { e.target.style.height = 'auto'; e.target.style.height = Math.min(e.target.scrollHeight, 110) + 'px'; });
 $('newChat').onclick = clearAll;
+$('mobNew').onclick = clearAll;
 $('plus').onclick = clearAll;
+$('model').onchange = () => { $('modelTag').textContent = $('model').options[$('model').selectedIndex].text; };
+
+$('chips').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip');
+  if (btn && btn.dataset.q) ask(btn.dataset.q);
+});
+
+$('messages').addEventListener('click', (e) => {
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) {
+    const m = history.find((x) => String(x.id) === copyBtn.dataset.copy);
+    if (m && navigator.clipboard) {
+      navigator.clipboard.writeText(m.text).then(() => {
+        copyBtn.textContent = 'Copied ✓';
+        setTimeout(() => { copyBtn.textContent = 'Copy'; }, 1400);
+      }).catch(() => {});
+    }
+    return;
+  }
+  const retryBtn = e.target.closest('[data-retry]');
+  if (retryBtn) {
+    const m = history.find((x) => String(x.id) === retryBtn.dataset.retry);
+    if (m && m.retryQ) {
+      history = history.filter((x) => x.id !== m.id);
+      ask(m.retryQ);
+    }
+  }
+});
+
 $('mic').onclick = () => {
+  if (listening) { stopAudio(); return; }
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SR) return alert('Voice input not supported in this browser.');
   recognition = new SR();
+  listening = true; $('mic').classList.add('listening');
   recognition.onresult = (ev) => { $('input').value = ev.results[0][0].transcript; };
+  recognition.onend = () => { listening = false; $('mic').classList.remove('listening'); };
+  recognition.onerror = () => { listening = false; $('mic').classList.remove('listening'); };
   recognition.start();
 };
 
