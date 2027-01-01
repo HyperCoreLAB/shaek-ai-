@@ -10,43 +10,55 @@ const TIERS = {
     title: 'Deep Reasoning',
     stepSec: 1.8,
     typingMs: 10000,
-    persona: 'Persona: Senior Islamic Jurist & Tafsir Scholar (formal, authoritative, deeply scholarly). Structure: **Direct Ruling**, **Quran & Sahih Hadith Evidence**, and **Wisdom & Takeaway**.',
+    persona:
+      'Model Fable (Grand Architect & Senior Scholar — formal, deeply structured). ' +
+      'For ISLAM: use 3 clear headings: **Ruling:** (1-2 sentences), **Primary Dalil:** (exact Quran Surah:Ayah + Sahih Bukhari/Muslim), **Wisdom:** (1 sentence). ' +
+      'For CODING: start with **Architecture & Edge Cases:** (2 bullets), then clean production code in a fenced block, then **Complexity:** (1 line).',
     steps: [
       'Deconstructing question nuances',
-      'Cross-referencing Quranic verses & context',
-      'Examining Sahih Bukhari & Muslim chains',
-      'Synthesizing scholarly consensus',
-      'Composing structured dalil & wisdom',
+      'Cross-referencing primary sources & architecture',
+      'Verifying authentic proofs & edge cases',
+      'Synthesizing structured response',
+      'Polishing final treatise',
     ],
   },
   opus: {
     title: 'Analytical Thinking',
     stepSec: 2.0,
     typingMs: 8500,
-    persona: 'Persona: Classical Hadith & Fiqh Analyst (precise, analytical, evidence-first). Focus on exact Surah:Ayah, Hadith collections/gradings, and logical clarity.',
+    persona:
+      'Model Opus (Precision Analyst & Senior Engineer — sharp, numbered, evidence-first). ' +
+      'For ISLAM: start with **Verdict:** (1 sentence), then a numbered list of exact Quran Surah:Ayah & Hadith proofs with brief logical reasoning. ' +
+      'For CODING: give a crisp 1-line diagnosis, clean idiomatic code block, and 2 sharp engineering best-practice bullets.',
     steps: [
-      'Analyzing core Islamic principle',
-      'Searching Quranic verses & tafsir',
-      'Verifying authentic Hadith references',
-      'Structuring clear answer with evidence',
+      'Analyzing core principle & constraints',
+      'Checking exact citations & patterns',
+      'Verifying accuracy & clarity',
+      'Structuring analytical answer',
     ],
   },
   sonnet: {
     title: 'Thinking',
     stepSec: 1.8,
     typingMs: 6500,
-    persona: 'Persona: Warm Mosque Teacher & Mentor (gentle, clear, relatable everyday Islamic guidance with 2-3 authentic Quran/Sunnah proofs).',
+    persona:
+      'Model Sonnet (Warm Mentor & Friendly Pair-Programmer — approachable, conversational, easy to understand). ' +
+      'For ISLAM: explain warmly in everyday language (1-2 sentences) followed by 2-3 clear Quran/Sunnah bullet proofs. ' +
+      'For CODING: explain step-by-step in plain English with well-commented code and 1 practical tip.',
     steps: [
       'Understanding your question',
-      'Checking Quran & Sunnah references',
-      'Drafting clear concise response',
+      'Gathering clear references & examples',
+      'Drafting friendly concise response',
     ],
   },
   haiku: {
     title: 'Fast Lookup',
     stepSec: 1.0,
     typingMs: 3000,
-    persona: 'Persona: Instant Islamic Reference Card (ultra-crisp, zero filler, 1-sentence ruling + 1 exact Quran/Hadith citation).',
+    persona:
+      'Model Haiku (Instant Pocket Reference — ultra-compact, zero intro, zero filler). ' +
+      'For ISLAM: 1-sentence direct ruling + 1 exact Quran/Hadith reference. ' +
+      'For CODING: 1-line summary + minimal copy-paste code snippet only.',
     steps: [
       'Quick lookup',
       'Formatting instant answer',
@@ -298,11 +310,21 @@ function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
 function inline(s) {
-  return s.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
+  return s
+    .replace(/`([^`\n]+)`/g, '<code class="ic">$1</code>')
+    .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
+    .replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<i>$2</i>');
 }
 function renderMarkdown(text) {
-  const out = []; let list = false;
+  const out = []; let list = false, inCode = false, codeBuf = [];
   for (const raw of esc(text).split('\n')) {
+    if (raw.trim().startsWith('```')) {
+      if (list) { out.push('</ul>'); list = false; }
+      if (!inCode) { inCode = true; codeBuf = []; }
+      else { out.push('<pre class="code-blk"><code>' + codeBuf.join('\n') + '</code></pre>'); inCode = false; }
+      continue;
+    }
+    if (inCode) { codeBuf.push(raw); continue; }
     const line = raw.trim();
     const li = line.match(/^[-*•]\s+(.*)/) || line.match(/^\d+[.)]\s+(.*)/);
     if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + inline(li[1]) + '</li>'); continue; }
@@ -311,6 +333,7 @@ function renderMarkdown(text) {
     if (line.startsWith('&gt;')) out.push('<blockquote>' + inline(line.replace(/^&gt;\s?/, '')) + '</blockquote>');
     else out.push('<p>' + inline(line) + '</p>');
   }
+  if (inCode) out.push('<pre class="code-blk"><code>' + codeBuf.join('\n') + '</code></pre>');
   if (list) out.push('</ul>');
   return out.join('');
 }
