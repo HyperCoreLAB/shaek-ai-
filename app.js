@@ -334,11 +334,23 @@ function thoughtHead(m) {
   return `<details class="thought"><summary>${esc(tier.title)}${esc(ef)} · ${m.secs}s ▾</summary><div>${items}</div></details>`;
 }
 
+const SVG_COPY = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+const SVG_SPEAK = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></svg>';
+const SVG_UP = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14zM7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>';
+const SVG_DOWN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10zM17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/></svg>';
+const SVG_REGEN = '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>';
+
 function answerActions(m) {
   if (m.typing) return '';
   if (m.err && m.retryQ) return `<div class="actions"><button class="act-btn" data-retry="${m.id}">↻ Retry</button></div>`;
   if (m.err) return '';
-  return `<div class="actions"><button class="act-btn speak-btn" data-speak="${m.id}" title="Read aloud"><img src="icons/tts.png?v=2" alt=""></button></div>`;
+  return `<div class="actions claude-acts">` +
+    `<button class="ico-act" data-copy="${m.id}" title="Copy">${SVG_COPY}</button>` +
+    `<button class="ico-act speak-btn" data-speak="${m.id}" title="Read aloud">${SVG_SPEAK}</button>` +
+    `<button class="ico-act${m.vote === 1 ? ' active' : ''}" data-vote="1" data-mid="${m.id}" title="Good response">${SVG_UP}</button>` +
+    `<button class="ico-act${m.vote === -1 ? ' active' : ''}" data-vote="-1" data-mid="${m.id}" title="Bad response">${SVG_DOWN}</button>` +
+    `<button class="ico-act" data-regen="${m.id}" title="Regenerate">${SVG_REGEN}</button>` +
+    `</div>`;
 }
 
 function render() {
@@ -722,6 +734,17 @@ $('tokClearOne').onclick = (e) => {
 document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
 
 $('messages').addEventListener('click', (e) => {
+  const copyBtn = e.target.closest('[data-copy]');
+  if (copyBtn) {
+    const m = history.find((x) => String(x.id) === copyBtn.dataset.copy);
+    if (m && navigator.clipboard) {
+      navigator.clipboard.writeText(m.text).then(() => {
+        copyBtn.classList.add('active');
+        setTimeout(() => copyBtn.classList.remove('active'), 1200);
+      }).catch(() => {});
+    }
+    return;
+  }
   const speakBtn = e.target.closest('[data-speak]');
   if (speakBtn) {
     if (!window.speechSynthesis || document.body.classList.contains('min')) return;
@@ -735,6 +758,27 @@ $('messages').addEventListener('click', (e) => {
     speakBtn.classList.add('speaking');
     u.onend = u.onerror = () => speakBtn.classList.remove('speaking');
     speechSynthesis.speak(u);
+    return;
+  }
+  const voteBtn = e.target.closest('[data-vote]');
+  if (voteBtn) {
+    const m = history.find((x) => String(x.id) === voteBtn.dataset.mid);
+    if (m) {
+      const v = Number(voteBtn.dataset.vote);
+      m.vote = m.vote === v ? 0 : v;
+      render();
+    }
+    return;
+  }
+  const regenBtn = e.target.closest('[data-regen]');
+  if (regenBtn) {
+    const idx = history.findIndex((x) => String(x.id) === regenBtn.dataset.regen);
+    if (idx > 0 && history[idx - 1].role === 'user') {
+      const q = history[idx - 1].text;
+      history.splice(idx - 1, 2);
+      cache.delete(`${selLabel}|${selEffort}|${selModel}|${selFocus}|${q.toLowerCase().replace(/[!.,?]+$/g, '').trim()}`);
+      ask(q);
+    }
     return;
   }
   const retryBtn = e.target.closest('[data-retry]');
