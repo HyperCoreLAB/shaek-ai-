@@ -9,7 +9,8 @@ const STYLE_RULE = 'Reply in the same language as the question. Give the SHORTES
 const STEPS = ['Thinking...', 'Checking Quran & authentic Hadith...', 'Reviewing scholarly evidence...', 'Preparing a concise answer...'];
 
 let me = null, participants = [], history = [], busy = false, recognition = null;
-let thinkTimer = null, thinkStart = 0;
+let thinkTimer = null, thinkStart = 0, typingRaf = 0;
+const TYPING_MS = 15000;
 const seenParticipants = new Set();
 
 const hr = new Date().getHours();
@@ -59,10 +60,12 @@ function render() {
       row.className = 'row a' + (m.err ? ' err' : '');
       const img = document.createElement('img'); img.src = 'logo.png'; row.appendChild(img);
       const body = document.createElement('div'); body.className = 'body';
-      const html = renderMarkdown(m.text);
-      body.innerHTML = m.secs && !m.err
-        ? `<details class="thought"><summary>Thought for ${m.secs}s</summary><div>Checked Quran, Hadith and scholarly sources, then wrote the shortest answer with evidence.</div></details>${html}`
-        : html;
+      const head = m.secs && !m.err
+        ? `<details class="thought"><summary>Thought for ${m.secs}s</summary><div>Checked Quran, Hadith and scholarly sources, then wrote the shortest answer with evidence.</div></details>`
+        : '';
+      m.head = head;
+      if (m.typing) { body.innerHTML = head + renderMarkdown(m.shown || '') + '<span class="cursor"></span>'; m.bodyEl = body; }
+      else body.innerHTML = head + renderMarkdown(m.text);
       row.appendChild(body);
     }
     box.appendChild(row);
@@ -85,6 +88,25 @@ function startThinking() {
 }
 function stopThinking() { clearInterval(thinkTimer); return Math.max(1, Math.round((Date.now() - thinkStart) / 1000)); }
 
+function animateAnswer(msg) {
+  cancelAnimationFrame(typingRaf);
+  msg.typing = true; msg.shown = '';
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / TYPING_MS);
+    msg.shown = msg.text.slice(0, Math.floor(msg.text.length * p));
+    const el = msg.bodyEl, box = $('messages');
+    if (el && el.isConnected) {
+      const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+      el.innerHTML = msg.head + renderMarkdown(msg.shown) + (p < 1 ? '<span class="cursor"></span>' : '');
+      if (near) box.scrollTop = box.scrollHeight;
+    }
+    if (p < 1) typingRaf = requestAnimationFrame(step);
+    else { msg.typing = false; msg.shown = msg.text; }
+  };
+  typingRaf = requestAnimationFrame(step);
+}
+
 function renderPeople() {
   $('count').textContent = participants.length || 1;
   const box = $('people'); box.innerHTML = '';
@@ -94,7 +116,7 @@ function renderPeople() {
     const el = $('me'); el.textContent = '';
     el.appendChild(mkFrame(profileUrl('avatar', host.id)));
     const hn = $('hostName');
-    hn.src = profileUrl('name', host.id, '&fontSize=28px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
+    hn.src = profileUrl('name', host.id, '&fontSize=20px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
     hn.hidden = false;
     $('comma').hidden = false;
   } else { $('hostName').hidden = true; $('comma').hidden = true; }
@@ -129,7 +151,12 @@ window.addEventListener('message', (e) => {
     case 'MESSAGE': {
       const d = m.data || {};
       if (d.type === 'QUESTION' && typeof d.text === 'string') history.push({ role: 'user', text: d.text.slice(0, 4000), from: m.from });
-      else if (d.type === 'ANSWER' && typeof d.text === 'string') history.push({ role: 'assistant', text: d.text.slice(0, 8000), err: !!d.err, secs: Number(d.secs) || 0 });
+      else if (d.type === 'ANSWER' && typeof d.text === 'string') {
+        const a = { role: 'assistant', text: d.text.slice(0, 8000), err: !!d.err, secs: Number(d.secs) || 0 };
+        history.push(a); render();
+        if (!a.err) animateAnswer(a);
+        break;
+      }
       else if (d.type === 'CLEAR') history = [];
       else if (d.type === 'SYNC_STATE' && Array.isArray(d.history) && !history.length)
         history = d.history.slice(-50).map((x) => ({ role: x.role === 'user' ? 'user' : 'assistant', text: String(x.text).slice(0, 8000), err: !!x.err, secs: Number(x.secs) || 0, from: typeof x.from === 'string' ? x.from : undefined }));
@@ -166,8 +193,12 @@ async function ask() {
     const j = await r.json();
     if (!r.ok || j.error) throw new Error(j.error || 'Request failed');
     secs = stopThinking();
-    history.push({ role: 'assistant', text: j.reply, secs });
+    const ans = { role: 'assistant', text: j.reply, secs };
+    history.push(ans);
     broadcast({ type: 'ANSWER', text: j.reply, secs });
+    busy = false; $('send').disabled = false;
+    render(); animateAnswer(ans);
+    return;
   } catch (err) {
     stopThinking();
     history.push({ role: 'assistant', text: 'Error: ' + err.message, err: true });
@@ -176,7 +207,7 @@ async function ask() {
   render();
 }
 
-function clearAll() { history = []; broadcast({ type: 'CLEAR' }); render(); }
+function clearAll() { cancelAnimationFrame(typingRaf); history = []; broadcast({ type: 'CLEAR' }); render(); }
 
 $('send').onclick = ask;
 $('input').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); ask(); } });
