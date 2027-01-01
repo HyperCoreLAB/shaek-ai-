@@ -144,7 +144,7 @@ function openChat(cid) {
 }
 
 const hr = new Date().getHours();
-$('greeting').textContent = 'Good ' + (hr < 12 ? 'Morning' : hr < 18 ? 'Afternoon' : 'Evening');
+$('greeting').textContent = hr < 12 ? 'Assalamu Alaikum' : hr < 18 ? 'Barakallahu Feek' : 'Fi Amanillah';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
