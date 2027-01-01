@@ -28,13 +28,13 @@ html,body{
 }
 #app{display:flex;height:100%}
 
-/* Floating iOS 27.3 Liquid Glass Sidebar */
+/* Floating iOS 27.3 Liquid Glass Mini-Pill Sidebar */
 .rail{
-  position:relative;z-index:30;
-  width:56px;flex:none;margin:8px 0 8px 8px;border-radius:26px;
-  background:linear-gradient(160deg,rgba(255,255,255,.8),rgba(255,255,255,.46));
+  position:relative;z-index:30;align-self:flex-start;height:auto;
+  width:52px;flex:none;margin:10px 0 0 10px;border-radius:999px;
+  background:linear-gradient(160deg,rgba(255,255,255,.88),rgba(240,244,249,.72));
   backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);
-  display:flex;flex-direction:column;align-items:center;padding:12px 0;gap:10px;
+  display:flex;flex-direction:column;align-items:center;padding:9px 0;gap:8px;
   border:1px solid var(--rim);
   box-shadow:var(--glass-shadow);
 }
