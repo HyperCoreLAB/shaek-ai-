@@ -188,11 +188,44 @@ async function syncServerLimits() {
   } catch {}
 }
 
+function fmtResetClock(ts) {
+  const d = new Date(ts || Date.now());
+  const now = new Date();
+  const time = d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const dayDiff = Math.floor((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 86400000);
+  if (dayDiff <= 0) return `today at ${time}`;
+  if (dayDiff === 1) return `tomorrow at ${time}`;
+  const wk = d.toLocaleDateString([], { weekday: 'short' });
+  return `${wk} at ${time}`;
+}
+
+function isLimitLocked() {
+  const s5 = serverLimits.session5h || defaultLimits().session5h;
+  const sw = serverLimits.weekly || defaultLimits().weekly;
+  if (s5.leftPct <= 0 && Date.now() < s5.resetAt) return s5.resetAt;
+  if (sw.leftPct <= 0 && Date.now() < sw.resetAt) return sw.resetAt;
+  return 0;
+}
+
 function renderTokensUI() {
   const s5 = serverLimits.session5h || defaultLimits().session5h;
   const sw = serverLimits.weekly || defaultLimits().weekly;
   const pct5 = Math.max(0, Math.min(100, Number(s5.leftPct ?? 100)));
   const pctW = Math.max(0, Math.min(100, Number(sw.leftPct ?? 100)));
+  const lockedUntil = isLimitLocked();
+  const banner = $('limitBanner');
+  const comp = document.querySelector('.composer');
+  if (banner) {
+    if (lockedUntil) {
+      banner.innerHTML = `You are out of free <u>messages</u> until ${esc(fmtResetClock(lockedUntil))}`;
+      banner.hidden = false;
+    } else {
+      banner.hidden = true;
+    }
+  }
+  if (comp) comp.classList.toggle('locked', !!lockedUntil);
+  $('input').disabled = !!lockedUntil;
+  $('send').disabled = !!lockedUntil || busy;
   const cp = $('chatTokPct'); if (cp) cp.textContent = pct5 + '%';
   const ring = $('tokRing'); if (ring) ring.style.setProperty('--pct', pct5 + '%');
   const ap = $('tokActiveProv'); if (ap) ap.textContent = 'Claude';
@@ -507,6 +540,7 @@ async function fetchWithRetry(payload) {
 }
 
 async function ask(overrideText) {
+  if (isLimitLocked()) { renderTokensUI(); return; }
   const text = (typeof overrideText === 'string' ? overrideText : $('input').value).trim();
   if (!text || busy) return;
   const sid = ++session;
