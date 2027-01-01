@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=12">
+<link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
 <div id="app">
@@ -46,6 +46,10 @@
           <button id="ttsBtn" class="hdr-btn" title="Read answers aloud">
             <img src="icons/tts.png" class="opt-ico" alt="">
           </button>
+          <button id="tokBtn" class="hdr-btn" title="Claude-style Token Usage">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+            <span id="tokBadge">0</span>
+          </button>
           <div class="room-pill" title="Participants in Shaek AI">
             <span class="live-dot"></span>
             <span id="topCount">1</span>
@@ -60,6 +64,37 @@
         <div class="daily-acts">
           <button id="dailyNext" class="act-btn">Next ↻</button>
           <button id="dailyAsk" class="act-btn accent">Explain with Shaek →</button>
+        </div>
+      </div>
+
+      <div id="tokPop" class="hyper-pop down tok-pop" hidden>
+        <div class="tok-head">
+          <div>
+            <div class="pop-kicker">Usage &amp; Tokens</div>
+            <div class="tok-sub">Saved locally on this device</div>
+          </div>
+          <span id="tokActiveProv" class="model-tag">Fanar</span>
+        </div>
+
+        <div class="tok-block">
+          <div class="tok-row"><span>Today's usage</span><b id="tokToday">0 / 50k</b></div>
+          <div class="tok-meter"><i id="tokTodayBar"></i></div>
+          <div class="tok-kpis">
+            <div><small>Input</small><b id="tokIn">0</b></div>
+            <div><small>Output</small><b id="tokOut">0</b></div>
+            <div><small>Saved (Cache)</small><b id="tokSaved">0</b></div>
+          </div>
+        </div>
+
+        <div class="tok-sec-title">Provider Fallback Chain</div>
+        <div id="tokProvs" class="tok-provs"></div>
+
+        <div class="tok-sec-title">Recent Token Log</div>
+        <div id="tokList" class="tok-list"></div>
+
+        <div class="tok-foot">
+          <span id="tokTotalAll">Total: 0 tokens</span>
+          <button id="tokReset" class="act-btn">Reset</button>
         </div>
       </div>
     </div>
@@ -123,6 +158,6 @@
     </div>
   </main>
 </div>
-<script src="app.js?v=14" defer></script>
+<script src="app.js?v=15" defer></script>
 </body>
 </html>

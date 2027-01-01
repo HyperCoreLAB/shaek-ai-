@@ -198,6 +198,40 @@ main{flex:1;display:flex;flex-direction:column;min-width:0;height:100%}
 .daily-acts{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
 .act-btn.accent{background:var(--accent-soft);color:var(--accent);border-color:rgba(22,163,74,.25);font-weight:600}
 
+/* 100% Claude-style Usage & Token Panel */
+.tok-pop{width:min(350px,calc(100vw - 20px)) !important;padding:13px 14px !important}
+.tok-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:10px}
+.tok-head .pop-kicker{margin-bottom:1px}
+.tok-sub{font-size:11px;color:var(--muted)}
+.tok-block{background:#f0f4f9;border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:10px}
+.tok-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:6px}
+.tok-row b{font-variant-numeric:tabular-nums;color:var(--ink)}
+.tok-meter{height:6px;border-radius:999px;background:rgba(20,21,23,.09);overflow:hidden;margin-bottom:9px}
+.tok-meter i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#16a34a,#34d399);border-radius:999px;transition:width .35s var(--hyper)}
+.tok-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.tok-kpis div{background:#fff;border-radius:10px;padding:5px 4px;border:1px solid rgba(20,21,23,.05)}
+.tok-kpis small{display:block;font-size:10px;color:var(--muted)}
+.tok-kpis b{font-size:12.5px;font-variant-numeric:tabular-nums}
+.tok-sec-title{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:8px 0 5px}
+.tok-provs{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:8px}
+.tok-prov{
+  display:flex;align-items:center;justify-content:space-between;gap:4px;
+  background:rgba(240,244,249,.8);border:1px solid var(--line);border-radius:10px;
+  padding:5px 8px;font-size:11.5px;
+}
+.tok-prov.on{background:var(--accent-soft);border-color:rgba(22,163,74,.28);color:var(--accent);font-weight:600}
+.tok-prov span{display:inline-flex;align-items:center;gap:5px}
+.tok-prov .pdot{width:6px;height:6px;border-radius:50%;background:#cbd5e1}
+.tok-prov.on .pdot{background:var(--accent);box-shadow:0 0 0 3px rgba(22,163,74,.2)}
+.tok-list{max-height:130px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.tok-entry{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:5px 8px;border-radius:10px;background:rgba(240,244,249,.65);font-size:11.5px;
+}
+.tok-entry .tq{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.tok-entry .tm{flex:none;font-size:10.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.tok-foot{display:flex;align-items:center;justify-content:space-between;padding-top:7px;border-top:1px solid var(--line);font-size:11.5px;color:var(--muted)}
+
 /* Hero */
 #hero{
   flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;

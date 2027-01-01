@@ -20,14 +20,88 @@ const STEPS = [
   'Structuring shortest answer with evidence',
 ];
 const TYPING_MS = 10000; // 10s smooth typing reveal
-const cache = new Map();
+const STORE_KEY = 'shaek_chats_v1';
+const TOK_KEY = 'shaek_tokens_v1';
+const CACHE_KEY = 'shaek_cache_v1';
+const PROVIDERS = ['Fanar', 'NVIDIA', 'Groq', 'OpenRouter'];
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
 let selFocus = 'Quran & Sunnah', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
-const STORE_KEY = 'shaek_chats_v1';
 const seenParticipants = new Set();
+
+function loadCache() {
+  try { return new Map(JSON.parse(localStorage.getItem(CACHE_KEY) || '[]')); } catch { return new Map(); }
+}
+const cache = loadCache();
+function persistCache() {
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify([...cache.entries()].slice(-40))); } catch {}
+}
+
+function todayKey() { return new Date().toISOString().slice(0, 10); }
+function defaultTok() {
+  return { day: todayKey(), dayTotal: 0, inTok: 0, outTok: 0, total: 0, saved: 0, lastProv: 'Fanar', byProv: { Fanar: 0, NVIDIA: 0, Groq: 0, OpenRouter: 0 }, log: [] };
+}
+function loadTok() {
+  try {
+    const t = Object.assign(defaultTok(), JSON.parse(localStorage.getItem(TOK_KEY) || '{}'));
+    if (t.day !== todayKey()) { t.day = todayKey(); t.dayTotal = 0; }
+    t.byProv = Object.assign({ Fanar: 0, NVIDIA: 0, Groq: 0, OpenRouter: 0 }, t.byProv || {});
+    if (!Array.isArray(t.log)) t.log = [];
+    return t;
+  } catch { return defaultTok(); }
+}
+let tokStats = loadTok();
+function saveTok() { try { localStorage.setItem(TOK_KEY, JSON.stringify(tokStats)); } catch {} }
+function fmtTok(n) { return n >= 1000 ? (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(n || 0); }
+
+function recordTokens({ q, provider, model, usage, cached }) {
+  if (tokStats.day !== todayKey()) { tokStats.day = todayKey(); tokStats.dayTotal = 0; }
+  if (cached) {
+    tokStats.saved += 1;
+    tokStats.log.unshift({ q: q.slice(0, 36), p: 'Cache', t: 0, ts: Date.now() });
+  } else {
+    const pin = Number(usage?.prompt_tokens) || 0;
+    const pout = Number(usage?.completion_tokens) || 0;
+    const tot = Number(usage?.total_tokens) || (pin + pout);
+    const p = PROVIDERS.includes(provider) ? provider : 'Fanar';
+    tokStats.inTok += pin;
+    tokStats.outTok += pout;
+    tokStats.total += tot;
+    tokStats.dayTotal += tot;
+    tokStats.lastProv = p;
+    tokStats.byProv[p] = (tokStats.byProv[p] || 0) + tot;
+    tokStats.log.unshift({ q: q.slice(0, 36), p, m: (model || '').split('/').pop(), t: tot, ts: Date.now() });
+  }
+  tokStats.log = tokStats.log.slice(0, 12);
+  saveTok();
+  renderTokensUI();
+}
+
+function renderTokensUI() {
+  const b = $('tokBadge'); if (b) b.textContent = fmtTok(tokStats.dayTotal);
+  const ap = $('tokActiveProv'); if (ap) ap.textContent = tokStats.lastProv || 'Fanar';
+  const td = $('tokToday'); if (td) td.textContent = `${tokStats.dayTotal.toLocaleString()} / 50k`;
+  const bar = $('tokTodayBar'); if (bar) bar.style.width = Math.min(100, (tokStats.dayTotal / 50000) * 100) + '%';
+  const ti = $('tokIn'); if (ti) ti.textContent = fmtTok(tokStats.inTok);
+  const to = $('tokOut'); if (to) to.textContent = fmtTok(tokStats.outTok);
+  const ts = $('tokSaved'); if (ts) ts.textContent = `${tokStats.saved}×`;
+  const ta = $('tokTotalAll'); if (ta) ta.textContent = `All-time: ${tokStats.total.toLocaleString()} tokens`;
+  const provBox = $('tokProvs');
+  if (provBox) {
+    provBox.innerHTML = PROVIDERS.map((p) => {
+      const on = p === tokStats.lastProv ? ' on' : '';
+      return `<div class="tok-prov${on}"><span><i class="pdot"></i>${p}</span><b>${fmtTok(tokStats.byProv[p] || 0)}</b></div>`;
+    }).join('');
+  }
+  const listBox = $('tokList');
+  if (listBox) {
+    listBox.innerHTML = tokStats.log.length
+      ? tokStats.log.map((x) => `<div class="tok-entry"><span class="tq">${esc(x.q)}</span><span class="tm">${esc(x.p)} · ${x.t ? fmtTok(x.t) : '0 (cached)'}</span></div>`).join('')
+      : '<div class="hist-empty">No token usage yet.</div>';
+  }
+}
 
 function loadChats() {
   try { return JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch { return []; }
@@ -283,7 +357,7 @@ async function fetchWithRetry(payload) {
       });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
-      return j.reply;
+      return j;
     } catch (e) {
       lastErr = e;
       if (attempt === 0) await new Promise((res) => setTimeout(res, 500));
@@ -315,11 +389,16 @@ async function ask(overrideText) {
       : isSalam && low.length <= 28
         ? 'Wa alaikum assalam! How can I help you today?'
         : cache.get(key);
-    if (!reply) {
+    if (reply) {
+      recordTokens({ q: text, cached: true });
+    } else {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
       messages[messages.length - 1].content += '\n[' + style + ']';
-      reply = await fetchWithRetry({ messages, model, madhab: 'General' });
+      const res = await fetchWithRetry({ messages, model, focus, madhab: 'General' });
+      reply = res.reply;
       cache.set(key, reply);
+      persistCache();
+      recordTokens({ q: text, provider: res.provider || 'Fanar', model: res.model || model, usage: res.usage, cached: false });
     }
     if (sid !== session) return;
     const secs = stopThinking();
@@ -384,10 +463,10 @@ $('histList').onclick = (e) => {
   if (item) openChat(item.dataset.cid);
 };
 
-// HyperOS 4 custom popups (Madhab, Model, Daily Ayah, History)
+// HyperOS 4 custom popups (Madhab, Model, Daily Ayah, History, Tokens)
 function closeAllPops() {
   document.querySelectorAll('.dd.open').forEach((d) => d.classList.remove('open'));
-  ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
+  ['madhabMenu', 'modelMenu', 'dailyPop', 'histPop', 'tokPop'].forEach((id) => { const el = $(id); if (el) el.hidden = true; });
 }
 function bindDropdown(btnId, menuId, onPick) {
   const btn = $(btnId), menu = $(menuId), wrap = btn.closest('.dd');
@@ -442,7 +521,19 @@ $('ttsBtn').onclick = () => {
   $('ttsBtn').classList.toggle('active', ttsOn);
   if (!ttsOn && window.speechSynthesis) speechSynthesis.cancel();
 };
-document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop')) closeAllPops(); });
+$('tokBtn').onclick = (e) => {
+  e.stopPropagation();
+  const open = $('tokPop').hidden;
+  closeAllPops();
+  if (open) { renderTokensUI(); $('tokPop').hidden = false; }
+};
+$('tokReset').onclick = (e) => {
+  e.stopPropagation();
+  tokStats = defaultTok();
+  saveTok();
+  renderTokensUI();
+};
+document.addEventListener('click', (e) => { if (!e.target.closest('.dd') && !e.target.closest('#dailyPop') && !e.target.closest('#histPop') && !e.target.closest('#tokPop')) closeAllPops(); });
 
 $('chips').addEventListener('click', (e) => {
   const btn = e.target.closest('.chip');
@@ -475,4 +566,5 @@ $('mic').onclick = () => {
 $('comma').hidden = true;
 render();
 renderPeople();
+renderTokensUI();
 if (!standalone) window.parent.postMessage({ cmd: 'READY' }, PARENT_ORIGIN);
