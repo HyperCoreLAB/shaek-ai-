@@ -24,7 +24,7 @@ const cache = new Map();
 
 let me = null, participants = [], history = [], busy = false, recognition = null, listening = false;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
-let selMadhab = 'General', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
+let selFocus = 'Quran & Sunnah', selModel = 'Fanar-C-2-27B', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
 const STORE_KEY = 'shaek_chats_v1';
 const seenParticipants = new Set();
@@ -304,14 +304,14 @@ async function ask(overrideText) {
 
   try {
     if (WORKER_URL.includes('YOUR-WORKER')) throw new Error('Set WORKER_URL in app.js.');
-    const model = selModel, madhab = selMadhab;
-    const style = dalilPlus ? STYLE_DALIL : STYLE_BRIEF;
-    const key = `${model}|${madhab}|${dalilPlus ? 1 : 0}|${text.toLowerCase()}`;
+    const model = selModel, focus = selFocus;
+    const style = (dalilPlus ? STYLE_DALIL : STYLE_BRIEF) + ` Focus: ${focus} (unified Islam, no sect labels).`;
+    const key = `${model}|${focus}|${dalilPlus ? 1 : 0}|${text.toLowerCase()}`;
     let reply = cache.get(key);
     if (!reply) {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
       messages[messages.length - 1].content += '\n[' + style + ']';
-      reply = await fetchWithRetry({ messages, model, madhab });
+      reply = await fetchWithRetry({ messages, model, madhab: 'General' });
       cache.set(key, reply);
     }
     if (sid !== session) return;
@@ -401,7 +401,7 @@ function bindDropdown(btnId, menuId, onPick) {
   };
 }
 bindDropdown('madhabBtn', 'madhabMenu', (val) => {
-  selMadhab = val;
+  selFocus = val;
   $('madhabBtn').firstElementChild.textContent = val;
 });
 bindDropdown('modelBtn', 'modelMenu', (val, label) => {
