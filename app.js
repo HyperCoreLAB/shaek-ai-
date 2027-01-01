@@ -66,7 +66,17 @@ const DAILY = [
 const STORE_KEY = 'shaek_chats_v1';
 const TOK_KEY = 'shaek_tokens_v1';
 const CACHE_KEY = 'shaek_cache_v1';
+const DEV_KEY = 'shaek_dev_v1';
 const PROVIDERS = ['Fanar', 'NVIDIA', 'Groq', 'OpenRouter'];
+
+function getDeviceId() {
+  try {
+    let id = localStorage.getItem(DEV_KEY);
+    if (!id) { id = 'd_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36); localStorage.setItem(DEV_KEY, id); }
+    return id;
+  } catch { return 'd_anon'; }
+}
+const DEVICE_ID = getDeviceId();
 
 const EFFORTS = {
   Low: {
@@ -154,14 +164,48 @@ function recordTokens({ q, provider, model, usage, cached }) {
   renderTokensUI();
 }
 
+function fmtReset(ts) {
+  const ms = Math.max(0, (ts || 0) - Date.now());
+  const s = Math.floor(ms / 1000);
+  const d = Math.floor(s / 86400);
+  const h = Math.floor((s % 86400) / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  if (d > 0) return `Resets in ${d}d ${h}h`;
+  if (h > 0) return `Resets in ${h}h ${m}m`;
+  return `Resets in ${Math.max(1, m)}m`;
+}
+
+function defaultLimits() {
+  const now = Date.now();
+  return {
+    session5h: { used: 0, limit: 15000, leftPct: 100, resetAt: now + 5 * 3600 * 1000 },
+    weekly: { used: 0, limit: 80000, leftPct: 100, resetAt: now + 7 * 86400 * 1000 },
+  };
+}
+let serverLimits = defaultLimits();
+
+async function syncServerLimits() {
+  try {
+    const r = await fetch(`${WORKER_URL}/limits?deviceId=${encodeURIComponent(DEVICE_ID)}`);
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.limits) { serverLimits = j.limits; renderTokensUI(); }
+  } catch {}
+}
+
 function renderTokensUI() {
-  const pctLeft = Math.max(0, Math.round((1 - tokStats.dayTotal / 50000) * 100));
-  const b = $('tokBadge'); if (b) b.textContent = pctLeft + '%';
-  const cp = $('chatTokPct'); if (cp) cp.textContent = pctLeft + '%';
-  const ring = $('tokRing'); if (ring) ring.style.setProperty('--pct', pctLeft + '%');
+  const s5 = serverLimits.session5h || defaultLimits().session5h;
+  const sw = serverLimits.weekly || defaultLimits().weekly;
+  const pct5 = Math.max(0, Math.min(100, Number(s5.leftPct ?? 100)));
+  const pctW = Math.max(0, Math.min(100, Number(sw.leftPct ?? 100)));
+  const cp = $('chatTokPct'); if (cp) cp.textContent = pct5 + '%';
+  const ring = $('tokRing'); if (ring) ring.style.setProperty('--pct', pct5 + '%');
   const ap = $('tokActiveProv'); if (ap) ap.textContent = 'Claude';
-  const td = $('tokToday'); if (td) td.textContent = `${pctLeft}% left (${tokStats.dayTotal.toLocaleString()} / 50k)`;
-  const bar = $('tokTodayBar'); if (bar) bar.style.width = pctLeft + '%';
+  const t5 = $('tok5h'); if (t5) t5.textContent = `${pct5}% left (${fmtTok(s5.used)} / ${fmtTok(s5.limit)})`;
+  const b5 = $('tok5hBar'); if (b5) b5.style.width = pct5 + '%';
+  const r5 = $('tok5hReset'); if (r5) r5.textContent = fmtReset(s5.resetAt);
+  const tw = $('tokWeek'); if (tw) tw.textContent = `${pctW}% left (${fmtTok(sw.used)} / ${fmtTok(sw.limit)})`;
+  const bw = $('tokWeekBar'); if (bw) bw.style.width = pctW + '%';
+  const rw = $('tokWeekReset'); if (rw) rw.textContent = fmtReset(sw.resetAt);
   const ti = $('tokIn'); if (ti) ti.textContent = fmtTok(tokStats.inTok);
   const to = $('tokOut'); if (to) to.textContent = fmtTok(tokStats.outTok);
   const ts = $('tokSaved'); if (ts) ts.textContent = `${tokStats.saved}×`;
@@ -455,6 +499,7 @@ async function fetchWithRetry(payload) {
         body: JSON.stringify(payload),
       });
       const j = await r.json().catch(() => ({}));
+      if (j.limits) { serverLimits = j.limits; renderTokensUI(); }
       if (!r.ok || j.error) throw new Error(j.error || `HTTP ${r.status}`);
       return j;
     } catch (e) {
@@ -493,8 +538,9 @@ async function ask(overrideText) {
     } else {
       const messages = history.filter((x) => !x.err).slice(-4).map((x) => ({ role: x.role, content: x.text.slice(0, 500) }));
       messages[messages.length - 1].content += '\n[' + style + ']';
-      const res = await fetchWithRetry({ messages, model, focus, tier: tierKey, madhab: 'General' });
+      const res = await fetchWithRetry({ messages, model, focus, tier: tierKey, deviceId: DEVICE_ID, madhab: 'General' });
       reply = res.reply;
+      if (res.limits) serverLimits = res.limits;
       cache.set(key, reply);
       persistCache();
       recordTokens({ q: text, provider: res.provider || 'Fanar', model: res.model || model, usage: res.usage, cached: false });
@@ -692,4 +738,5 @@ $('comma').hidden = true;
 render();
 renderPeople();
 renderTokensUI();
+syncServerLimits();
 if (!standalone) window.parent.postMessage({ cmd: 'READY' }, PARENT_ORIGIN);

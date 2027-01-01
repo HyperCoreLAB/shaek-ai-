@@ -6,7 +6,7 @@
 <title>Shaek AI</title>
 <link rel="preconnect" href="https://shaek-ai.islamdhormo407.workers.dev" crossorigin>
 <link rel="preload" as="image" href="logo.png">
-<link rel="stylesheet" href="styles.css?v=38">
+<link rel="stylesheet" href="styles.css?v=39">
 </head>
 <body>
 <div id="app">
@@ -89,9 +89,15 @@
                 </div>
 
                 <div class="tok-block">
-                  <div class="tok-row"><span>Today's usage</span><b id="tokToday">0 / 50k</b></div>
-                  <div class="tok-meter"><i id="tokTodayBar"></i></div>
-                  <div class="tok-kpis">
+                  <div class="tok-row"><span>Current session (5h)</span><b id="tok5h">100% left</b></div>
+                  <div class="tok-meter"><i id="tok5hBar"></i></div>
+                  <div class="tok-reset" id="tok5hReset">Resets in 5h 0m</div>
+
+                  <div class="tok-row" style="margin-top:8px"><span>Weekly limit (7d)</span><b id="tokWeek">100% left</b></div>
+                  <div class="tok-meter"><i id="tokWeekBar"></i></div>
+                  <div class="tok-reset" id="tokWeekReset">Resets in 7d 0h</div>
+
+                  <div class="tok-kpis" style="margin-top:9px">
                     <div><small>Input</small><b id="tokIn">0</b></div>
                     <div><small>Output</small><b id="tokOut">0</b></div>
                     <div><small>Saved (Cache)</small><b id="tokSaved">0</b></div>
@@ -159,6 +165,6 @@
     </div>
   </main>
 </div>
-<script src="app.js?v=38" defer></script>
+<script src="app.js?v=39" defer></script>
 </body>
 </html>
