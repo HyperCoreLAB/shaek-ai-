@@ -273,7 +273,7 @@ function saveCurrentChat() {
   const clean = serializeHistory();
   if (!clean.length) return;
   const firstQ = clean.find((m) => m.role === 'user');
-  const title = (firstQ ? firstQ.text : 'Tafiq Chat').slice(0, 48);
+  const title = (firstQ ? firstQ.text : 'Ilm Chat').slice(0, 48);
   const list = loadChats().filter((c) => c.id !== currentChatId);
   list.unshift({ id: currentChatId, title, count: clean.length, ts: Date.now(), messages: clean });
   saveChats(list);
@@ -281,7 +281,7 @@ function saveCurrentChat() {
 function renderHistoryMenu() {
   const box = $('histList');
   const list = loadChats();
-  if (!list.length) { box.innerHTML = '<div class="hist-empty">No past chats yet.<br>Ask Tafiq a question!</div>'; return; }
+  if (!list.length) { box.innerHTML = '<div class="hist-empty">No past chats yet.<br>Ask Ilm a question!</div>'; return; }
   box.innerHTML = list.map((c) => {
     const active = c.id === currentChatId && history.length ? ' active' : '';
     const d = new Date(c.ts);
@@ -392,7 +392,7 @@ function render() {
       row.appendChild(b);
     } else {
       row.className = 'row a' + (m.err ? ' err' : '');
-      const img = document.createElement('img'); img.src = 'logo.png?v=2'; img.alt = 'Tafiq'; row.appendChild(img);
+      const img = document.createElement('img'); img.src = 'logo.png?v=2'; img.alt = 'Ilm'; row.appendChild(img);
       const body = document.createElement('div'); body.className = 'body'; body.dataset.mid = String(m.id);
       const content = m.typing ? renderMarkdown(m.shown || '') + '<span class="stream-orb"></span>' : renderMarkdown(m.text);
       body.innerHTML = thoughtHead(m) + content + answerActions(m);
@@ -405,7 +405,7 @@ function render() {
     const tier = getTier();
     const row = document.createElement('div'); row.className = 'row a';
     const lis = tier.steps.map((s, idx) => `<li data-step="${idx}"><span>•</span><span>${esc(s)}</span></li>`).join('');
-    row.innerHTML = `<img src="logo.png?v=2" alt="Tafiq"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">${esc(tier.title)}</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul></div></div>`;
+    row.innerHTML = `<img src="logo.png?v=2" alt="Ilm"><div class="body"><div class="think-card"><div class="think-head"><span class="think-title"><span class="orb"></span><span class="shimmer">${esc(tier.title)}</span></span><span class="think-sec" id="thinkSec">0.0s</span></div><ul class="think-steps" id="thinkSteps">${lis}</ul></div></div>`;
     box.appendChild(row);
     updateThinkingUI();
   }
@@ -673,7 +673,7 @@ async function ask(overrideText) {
   } catch (err) {
     if (sid !== session) return;
     stopThinking();
-    history.push({ id: nextId++, role: 'assistant', text: 'Could not reach Tafiq AI (' + err.message + ').', err: true, retryQ: text });
+    history.push({ id: nextId++, role: 'assistant', text: 'Could not reach Ilm AI (' + err.message + ').', err: true, retryQ: text });
   }
   busy = false; $('send').disabled = false;
   render();
