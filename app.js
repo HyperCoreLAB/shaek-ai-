@@ -109,7 +109,7 @@ const EFFORTS = {
   },
 };
 
-let me = null, participants = [], history = [], busy = false, recognition = null, listening = false, currentAudio = null;
+let me = null, participants = [], history = [], busy = false, currentAudio = null;
 let thinkTimer = null, thinkStart = 0, typingRaf = 0, session = 0, nextId = 1;
 let selFocus = 'Quran & Sunnah', selModel = 'Fanar', selLabel = 'Sonnet 5.6', selEffort = 'Medium', dalilPlus = true, ttsOn = false, dailyIdx = 0;
 let currentChatId = 'c_' + Date.now();
@@ -547,9 +547,6 @@ window.addEventListener('message', (e) => {
 });
 
 function stopAudio() {
-  listening = false;
-  $('mic').classList.remove('listening');
-  try { if (recognition) recognition.stop(); } catch {}
   try { if (currentAudio) { currentAudio.pause(); currentAudio.currentTime = 0; currentAudio = null; } } catch {}
   if (window.speechSynthesis) speechSynthesis.cancel();
   document.querySelectorAll('.speak-btn.speaking').forEach((b) => b.classList.remove('speaking'));
@@ -861,18 +858,6 @@ $('messages').addEventListener('click', (e) => {
     }
   }
 });
-
-$('mic').onclick = () => {
-  if (listening) { stopAudio(); return; }
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) return alert('Voice input not supported in this browser.');
-  recognition = new SR();
-  listening = true; $('mic').classList.add('listening');
-  recognition.onresult = (ev) => { $('input').value = ev.results[0][0].transcript; };
-  recognition.onend = () => { listening = false; $('mic').classList.remove('listening'); };
-  recognition.onerror = () => { listening = false; $('mic').classList.remove('listening'); };
-  recognition.start();
-};
 
 $('messages').addEventListener('scroll', () => {
   const tb = document.querySelector('.topbar');
