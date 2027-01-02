@@ -480,10 +480,10 @@ function animateAnswer(msg) {
 
 function renderPeople() {
   $('topCount').textContent = participants.length || 1;
-  const host = getHost();
-  if (host) {
+  const viewer = me || getHost();
+  if (viewer) {
     const hn = $('hostName');
-    hn.src = profileUrl('name', host.id, '&fontSize=21px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
+    hn.src = profileUrl('name', viewer.id, '&fontSize=21px&fontWeight=600&color=%2316a34a&fontFamily=Georgia,serif&whiteSpace=nowrap');
     hn.hidden = false;
     $('comma').hidden = false;
   } else {
